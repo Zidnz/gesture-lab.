@@ -5,7 +5,7 @@
  */
 import type { GestureLabel } from '../types';
 import { lerpPose, type HandPose } from './handModel';
-import { gesturePose } from './poses';
+import { framePose, gesturePose } from './poses';
 import { placeHand, VIRTUAL_H, VIRTUAL_W, type HandPlacement } from './synth';
 
 type Pt = [number, number];
@@ -19,6 +19,8 @@ export interface HandKey {
   size?: number;
   roll?: number;
   yaw?: number;
+  /** Pose explícita (si no, la del gesto `g`). */
+  pose?: HandPose;
 }
 
 export interface Segment {
@@ -91,21 +93,23 @@ export function buildScenario(id: string, opts: ScenarioOptions = {}): Scenario 
         ],
       };
     case 'portal': {
-      const L = (g: GestureLabel, at: HandKey['at']): HandKey => ({ g, at, anchor: 'palm', size: 140, roll: 28 });
-      const Rt = (g: GestureLabel, at: HandKey['at']): HandKey => ({ g, at, anchor: 'palm', size: 140, roll: -28 });
+      // Manos en "L": índices arriba y pulgares abiertos hacia el centro forman el marco.
+      const F = framePose();
+      const L = (at: HandKey['at'], g: GestureLabel = 'point'): HandKey => ({ g, at, anchor: 'wrist', size: 165, roll: -8, ...(g === 'point' ? { pose: F } : {}) });
+      const Rt = (at: HandKey['at'], g: GestureLabel = 'point'): HandKey => ({ g, at, anchor: 'wrist', size: 165, roll: 8, ...(g === 'point' ? { pose: F } : {}) });
       return {
         id,
         title: 'Portal con dos manos',
         loop: true,
         segments: [
-          { dur: 900, right: Rt('open_palm', [0.56, 0.62]), left: L('open_palm', [0.44, 0.62]) },
-          { dur: 1500, right: Rt('open_palm', line([0.56, 0.62], [0.7, 0.66])), left: L('open_palm', line([0.44, 0.62], [0.3, 0.54])) },
-          { dur: 2200, right: Rt('open_palm', [0.7, 0.66]), left: L('open_palm', [0.3, 0.54]) },
-          { dur: 1000, right: Rt('peace', [0.7, 0.66]), left: L('open_palm', [0.3, 0.54]) },
-          { dur: 2200, right: Rt('open_palm', line([0.7, 0.66], [0.74, 0.6])), left: L('open_palm', line([0.3, 0.54], [0.27, 0.6])) },
-          { dur: 1000, right: Rt('peace', [0.74, 0.6]), left: L('open_palm', [0.27, 0.6]) },
-          { dur: 2200, right: Rt('open_palm', [0.72, 0.62]), left: L('open_palm', [0.28, 0.58]) },
-          { dur: 1400, right: Rt('open_palm', line([0.72, 0.62], [0.55, 0.62])), left: L('open_palm', line([0.28, 0.58], [0.45, 0.62])) },
+          { dur: 900, right: Rt([0.6, 0.86]), left: L([0.4, 0.86]) },
+          { dur: 1500, right: Rt(line([0.6, 0.86], [0.7, 0.78])), left: L(line([0.4, 0.86], [0.3, 0.74])) },
+          { dur: 2400, right: Rt(line([0.7, 0.78], [0.71, 0.8])), left: L(line([0.3, 0.74], [0.29, 0.76])) },
+          { dur: 900, right: Rt([0.71, 0.8], 'peace'), left: L([0.29, 0.76]) },
+          { dur: 2400, right: Rt(line([0.71, 0.8], [0.73, 0.74])), left: L(line([0.29, 0.76], [0.28, 0.8])) },
+          { dur: 900, right: Rt([0.73, 0.74], 'peace'), left: L([0.28, 0.8]) },
+          { dur: 2400, right: Rt([0.72, 0.78]), left: L([0.29, 0.77]) },
+          { dur: 1400, right: Rt(line([0.72, 0.78], [0.56, 0.86])), left: L(line([0.29, 0.77], [0.44, 0.86])) },
           { dur: 900 },
         ],
       };
@@ -193,9 +197,10 @@ export function evaluateScenario(s: Scenario, tMs: number): ScenarioHand[] {
     const key = seg[side];
     if (!key) continue;
     const prevKey = i > 0 || s.loop ? prev?.[side] : undefined;
-    const target = gesturePose(key.g);
+    const target = key.pose ? { pose: key.pose, roll: 0, yaw: 0, pitch: 0 } : gesturePose(key.g);
+    const prevPose = prevKey ? (prevKey.pose ?? gesturePose(prevKey.g).pose) : null;
     const blend = prevKey && t < BLEND_MS ? t / BLEND_MS : 1;
-    const pose = prevKey && blend < 1 ? lerpPose(gesturePose(prevKey.g).pose, target.pose, blend) : target.pose;
+    const pose = prevPose && blend < 1 ? lerpPose(prevPose, target.pose, blend) : target.pose;
     const roll = target.roll + (key.roll ?? 0);
     const place: HandPlacement = { side, wrist: [0, 0], size: key.size ?? 150, roll, yaw: target.yaw + (key.yaw ?? 0), pitch: target.pitch };
     let at = typeof key.at === 'function' ? key.at(u) : key.at;

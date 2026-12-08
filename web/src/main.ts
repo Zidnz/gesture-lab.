@@ -10,6 +10,7 @@ import './styles/lab.css';
 
 import { App } from './app';
 import { DrawExperience } from './experiences/draw/drawExperience';
+import { PortalExperience } from './experiences/portal/portalExperience';
 import { SecretExperience } from './experiences/secret/secretExperience';
 import { recuerdosView } from './personal/recuerdosView';
 import { hubView } from './hub/hubView';
@@ -17,7 +18,7 @@ import { labView } from './lab/labView';
 
 const root = document.getElementById('app')!;
 const app = new App(root, { inicio: hubView, lab: labView, recuerdos: recuerdosView },
-  { dibujar: () => new DrawExperience(), secreto: () => new SecretExperience() },
+  { dibujar: () => new DrawExperience(), secreto: () => new SecretExperience(), portal: () => new PortalExperience() },
 );
 void app.start();
 // Acceso para depurar desde la consola y para las pruebas de humo.

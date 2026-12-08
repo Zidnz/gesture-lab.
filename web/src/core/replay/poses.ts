@@ -79,3 +79,8 @@ export function gesturePose(label: GestureLabel): GesturePose {
   cache ??= build();
   return cache[label];
 }
+
+/** Pose "L" (índice arriba, pulgar abierto hacia afuera): la que se usa para enmarcar en el portal. */
+export function framePose(): HandPose {
+  return { fingers: fingers(EXT, CURL, CURL, CURL), spread: [0, 0, 0, 0], thumb: { across: -40, lift: 5, flex: [0, 0] } };
+}

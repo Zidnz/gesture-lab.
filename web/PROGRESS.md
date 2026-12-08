@@ -28,9 +28,16 @@ Rama `agent/web`. Este archivo se actualiza en cada hito.
   - Contenido personal: `personal/config.json` → IndexedDB ("Cargar recuerdos", `#/recuerdos`, con fotos reducidas a 1800 px, importar/exportar JSON, borrar) → demostración neutra. Ejemplo documentado en `web/personal.example/`.
   - Capturas: `m3-inicio.png`, `m3-secreto-progreso.png`, `m3-secreto-carta.png`, `m3-recuerdos.png`.
 
+- **M4 — Portal** (`#/portal`)
+  - Con dos manos, las puntas de pulgares e índices se ordenan en sentido horario y forman el marco; se valida que sea convexo y de tamaño mínimo.
+  - Un solo pase de WebGL: el fragment shader aplica la homografía inversa (px → uv del marco), así la foto sigue la perspectiva de las manos. Filtros sobre el propio video: mapa térmico (aproximación a "inferno"), pixelado y duotono rosa/dorado.
+  - Paz cambia de contenido con fundido cruzado; botones como respaldo. Apertura con "rebote" desde el centro y cierre suave; oscurece un poco lo de afuera para enfocar.
+  - Pruebas unitarias de la homografía.
+  - Capturas: `m4-portal.png` (foto), `m4-portal-filtro.png` (térmico).
+
 ## En curso
 
-- Integrar el cambio de contrato (normalize con `aspect`) y M4 Portal.
+- M5 Corazón 3D.
 
 ## Siguientes
 

@@ -28,6 +28,7 @@ DEFAULT_SHOTS = [
     ("inicio", "auto", 1500, "inicio"),
     ("dibujar", "auto", 14200, "dibujar"),
     ("portal", "auto", 4200, "portal"),
+    ("portal", "auto", 6700, "portal-filtro"),
     ("corazon", "auto", 3000, "corazon"),
     ("secreto", "auto", 3400, "secreto-progreso"),
     ("secreto", "auto", 16000, "secreto-carta"),

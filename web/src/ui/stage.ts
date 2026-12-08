@@ -99,6 +99,10 @@ export class Stage {
   toPx(nx: number, ny: number): [number, number] {
     return [this.ox + nx * this.dw, this.oy + ny * this.dh];
   }
+  /** Rectángulo (px CSS) donde se dibuja el cuadro de video con el recorte "cover". */
+  get cover(): { ox: number; oy: number; dw: number; dh: number } {
+    return { ox: this.ox, oy: this.oy, dw: this.dw, dh: this.dh };
+  }
   /** Escala de una distancia normalizada en x a píxeles CSS. */
   get pxPerUnit(): number {
     return this.dw;

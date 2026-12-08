@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gesturelab"
+version = "0.1.0"
+description = "Dataset, normalización, generador sintético, clasificadores y exportación de gesture-lab"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.26"]
+
+[tool.setuptools]
+packages = ["gesturelab"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

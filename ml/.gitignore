@@ -1,0 +1,5 @@
+# Datos crudos de captura (privados) y caché de modelos de MediaPipe
+data/raw/
+.cache/
+artifacts/
+*.task

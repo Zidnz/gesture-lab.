@@ -1,0 +1,16 @@
+# Versiones probadas con Python 3.13 (Linux). Instalar: pip install -r ml/requirements.txt
+numpy==2.5.3
+pandas==3.0.5
+pyarrow==26.0.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+jsonschema==4.26.0
+pytest==9.1.1
+# Captura con cámara
+mediapipe==0.10.32
+opencv-python==5.0.0.93
+# Notebooks
+jupyter==1.1.1
+nbconvert==7.17.2
+nbformat==5.11.1
+ipykernel==7.4.0

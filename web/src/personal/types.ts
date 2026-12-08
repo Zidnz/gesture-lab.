@@ -15,6 +15,12 @@ export interface PersonalConfig {
   secretSequence: GestureLabel[];
   /** Pista opcional que se muestra al pedirla. */
   secretHint?: string;
+  /** Frases que aparecen en las experiencias. Vacío = frases de ejemplo (personal/phrases.ts). */
+  phrases?: string[];
+  /** Pie de foto opcional por foto, en el mismo orden que photos. */
+  captions?: string[];
+  /** Links de YouTube (video o lista) para la música controlada con gestos. */
+  youtube?: string[];
 }
 
 export interface PersonalContent extends PersonalConfig {

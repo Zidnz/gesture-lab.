@@ -12,6 +12,10 @@ import { DEFAULT_SEQUENCE, DEFAULT_START, type PersonalConfig, type PersonalCont
 
 const blobUrls: string[] = [];
 
+function strList(v: unknown): string[] {
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim().length > 0) : [];
+}
+
 /** Valida y completa un objeto de configuración con valores por defecto. */
 export function sanitizeConfig(raw: unknown): Omit<PersonalConfig, 'photos'> & { photos: string[] } {
   const r = (raw ?? {}) as Record<string, unknown>;
@@ -27,6 +31,9 @@ export function sanitizeConfig(raw: unknown): Omit<PersonalConfig, 'photos'> & {
     photos: Array.isArray(r.photos) ? (r.photos as unknown[]).filter((p): p is string => typeof p === 'string') : [],
     secretSequence: seq.length >= 2 ? seq : [...DEFAULT_SEQUENCE],
     secretHint: str(r.secretHint),
+    phrases: strList(r.phrases),
+    captions: strList(r.captions),
+    youtube: strList(r.youtube),
   };
 }
 
@@ -69,6 +76,9 @@ export function mergeTexts<T extends ReturnType<typeof sanitizeConfig>>(base: T,
     letter: { title: pick(base.letter.title, over.letter.title), body: pick(base.letter.body, over.letter.body), signature: pick(base.letter.signature ?? '', over.letter.signature ?? '') },
     secretSequence: over.secretSequence.length >= 2 ? over.secretSequence : base.secretSequence,
     secretHint: pick(base.secretHint ?? '', over.secretHint ?? ''),
+    phrases: (over.phrases?.length ?? 0) > 0 ? over.phrases : base.phrases,
+    captions: (over.captions?.length ?? 0) > 0 ? over.captions : base.captions,
+    youtube: (over.youtube?.length ?? 0) > 0 ? over.youtube : base.youtube,
   };
 }
 

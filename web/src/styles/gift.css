@@ -843,3 +843,10 @@
   top: 50%;
   transform: translate(-50%, -50%);
 }
+
+/* Corazón */
+.heart-burst {
+  position: absolute;
+  right: var(--space-4);
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+}

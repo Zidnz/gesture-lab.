@@ -120,10 +120,11 @@ export function buildScenario(id: string, opts: ScenarioOptions = {}): Scenario 
         title: 'Corazón 3D',
         loop: true,
         segments: [
-          { dur: 1200, right: R('open_palm', [0.66, 0.6], { anchor: 'pinch' }) },
+          { dur: 1400 },
+          { dur: 700, right: R('none', [0.66, 0.6], { anchor: 'pinch' }) },
           { dur: 500, right: R('pinch', [0.66, 0.6], { anchor: 'pinch' }) },
           { dur: 2400, right: R('pinch', line([0.66, 0.6], [0.4, 0.5]), { anchor: 'pinch' }) },
-          { dur: 600, right: R('open_palm', [0.42, 0.5], { anchor: 'pinch' }) },
+          { dur: 600, right: R('none', [0.42, 0.5], { anchor: 'pinch' }) },
           { dur: 500, right: R('pinch', [0.6, 0.55], { anchor: 'pinch' }), left: R('pinch', [0.4, 0.55], { anchor: 'pinch' }) },
           { dur: 2000, right: R('pinch', line([0.6, 0.55], [0.78, 0.5]), { anchor: 'pinch' }), left: R('pinch', line([0.4, 0.55], [0.22, 0.5]), { anchor: 'pinch' }) },
           { dur: 600, right: R('none', [0.8, 0.7], { anchor: 'palm' }) },

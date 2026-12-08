@@ -35,9 +35,15 @@ Rama `agent/web`. Este archivo se actualiza en cada hito.
   - Pruebas unitarias de la homografía.
   - Capturas: `m4-portal.png` (foto), `m4-portal-filtro.png` (térmico).
 
+- **M5 — Corazón 3D** (`#/corazon`)
+  - three.js cargado bajo demanda (chunk aparte de ~585 kB; el resto de la app pesa ~90 kB). Geometría propia: contorno de Bézier extruido con bisel; material físico con barniz y brillo, entorno RoomEnvironment, luces rosa/dorado/lila, latido sutil.
+  - Pellizco + arrastre gira con inercia; dos manos en pellizco escalan (0.45x a 2.4x); mano abierta sostenida 350 ms lo hace estallar en 2600 partículas muestreadas en su superficie que vuelven a su lugar. Fotos orbitan como tarjetas. Botón "Hacer estallar" como respaldo.
+  - Libera geometrías, materiales, texturas y el contexto WebGL al salir.
+  - Capturas: `m5-corazon.png`, `m5-corazon-estallido.png`.
+
 ## En curso
 
-- M5 Corazón 3D.
+- M6 Lab (ya funcional desde M1: falta pulir) y M7 Pages, README, pruebas de humo completas, pulido visual.
 
 ## Siguientes
 

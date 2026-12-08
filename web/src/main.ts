@@ -10,6 +10,8 @@ import './styles/lab.css';
 
 import { App } from './app';
 import { DrawExperience } from './experiences/draw/drawExperience';
+import { HEART_META } from './experiences/heart/meta';
+import { lazyExperience } from './experiences/lazy';
 import { PortalExperience } from './experiences/portal/portalExperience';
 import { SecretExperience } from './experiences/secret/secretExperience';
 import { recuerdosView } from './personal/recuerdosView';
@@ -18,7 +20,9 @@ import { labView } from './lab/labView';
 
 const root = document.getElementById('app')!;
 const app = new App(root, { inicio: hubView, lab: labView, recuerdos: recuerdosView },
-  { dibujar: () => new DrawExperience(), secreto: () => new SecretExperience(), portal: () => new PortalExperience() },
+  { dibujar: () => new DrawExperience(), secreto: () => new SecretExperience(), portal: () => new PortalExperience(),
+    corazon: () => lazyExperience(HEART_META, async () => new (await import('./experiences/heart/heartExperience')).HeartExperience()),
+  },
 );
 void app.start();
 // Acceso para depurar desde la consola y para las pruebas de humo.

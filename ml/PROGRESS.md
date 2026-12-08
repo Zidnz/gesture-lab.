@@ -12,8 +12,12 @@
 
 - **M5** Agente de escritorio `python -m desktop`: misma interfaz Classifier (reglas o model.json con NumPy), suavizado con histéresis, perfiles mouse (One Euro + zona activa, pinza = clic, peace = scroll) y presentación (velocidad de muñeca con histéresis, palma quieta = pausa), armado con puño 1 s, desarmado por mano perdida, tecla de pánico con bloqueo, señal de ayuda con alerta local, acciones detrás de una interfaz (simuladas en pruebas). 15 pruebas. Verificado con video y pantalla virtual; **no con cámara real**.
 
-## En curso
-- M6: READMEs y pulido.
+- **M6** `ml/README.md` (pieza de portafolio: problema, pipeline, captura, entrenamiento, exportación, resultados sintéticos, decisiones, limitaciones) y `desktop/README.md` (instalación y permisos en Windows, macOS y Linux). Verificación final: 67 pruebas de ml/ y 15 de desktop/ en verde, los 3 notebooks ejecutados sin errores, model.json válido contra el esquema.
+
+## Siguiente (lo hace Omar)
+- Capturar el dataset real con `docs/PROTOCOLO.md`, reentrenar (`train.py`, `export.py`) y reejecutar los notebooks con `GESTURELAB_SOURCE=raw`.
+- Grabar secuencias reales de la señal de ayuda y de actividad normal para evaluar el detector fuera de la simulación.
+- Probar `scripts/capture.py` y `python -m desktop` con cámara real (no verificado aquí).
 
 ## Decisiones y su porqué
 - **Desktop usa reglas por defecto**: mientras model.json esté entrenado con sintéticos, las reglas aciertan más en manos reales (4/4 vs. 3/4 en la prueba de humo).
@@ -36,5 +40,5 @@
 
 ## Observaciones al contrato (no se modificó contracts/)
 - Relación de aspecto: resuelto en el contrato v2.
-- ARCHITECTURE.md menciona `contracts/fixtures/model_cases.json`; ml/ los genera en `ml/export/model_cases.json` (no toco contracts/). Si se quieren en contracts/, copiarlos desde ahí.
+- ARCHITECTURE.md y web/ esperan `contracts/fixtures/model_cases.json`; ml/ los genera en `ml/export/model_cases.json` (no toco contracts/). Copiarlos ahí en main cuando haya un modelo entrenado con datos reales. La web carga `models/model.json`: no conviene publicar el model.json sintético como modelo por defecto.
 - La interfaz Classifier en Python recibe `aspect` además de landmarks y lateralidad (necesario por el contrato v2); la web debe pasar `video.videoWidth / video.videoHeight`.

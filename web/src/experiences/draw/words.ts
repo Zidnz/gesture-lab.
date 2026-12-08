@@ -1,6 +1,6 @@
 /** Lógica pura del modo Escribir: el texto que se va formando y las palabras sorpresa. */
 
-export const SURPRISE_WORDS = ['MORCHI', 'TE AMO', 'TE QUIERO', 'OMAR'] as const;
+export const SURPRISE_WORDS = ['MORCHI', 'TE AMO', 'OMAR'] as const;
 /** Una frase personal cuenta como "corta" si cabe en este número de letras (sin espacios). */
 export const SHORT_PHRASE_MAX = 24;
 
@@ -29,7 +29,7 @@ export function surpriseTargets(phrases: readonly string[] = []): string[] {
 
 /**
  * Si el texto escrito termina en alguna palabra sorpresa (sin importar espacios, acentos ni
- * mayúsculas), devuelve cuál. Se prefiere la más larga ("TE QUIERO" antes que nada más corto).
+ * mayúsculas), devuelve cuál. Se prefiere la más larga ("TE AMO" antes que una más corta).
  */
 export function matchSurprise(text: string, targets: readonly string[]): string | null {
   const t = compact(text);

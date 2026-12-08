@@ -1,11 +1,11 @@
 {
-  "herName": "",
-  "fromName": "",
+  "herName": "morchi",
+  "fromName": "Omar",
   "startDate": "2025-11-08",
   "letter": {
-    "title": "Para ti",
-    "body": "",
-    "signature": ""
+    "title": "Para ti, morchi",
+    "body": "Hola, morchi. ❤️\n\nHoy cumplimos nuestro primer año juntos y me puse a pensar en todo lo que tuvo que pasar para llegar hasta aquí. Es muy loco pensar que nos conocimos hace más de dos años, que esa primera vez no se dio, pero que después de todo la vida nos volvió a juntar en el momento exacto.\n\nMe gusta mucho cómo se fueron dando las cosas. Empezamos a hablar otra vez, a vernos más seguido, y sin darme cuenta te volviste una de las personas más importantes para mí. Lo nuestro no fue de la nada, los dos decidimos construir esto tan bonito.\n\nSiempre le voy a tener un cariño especial a ese parque, nuestro lugar seguro. Ahí vivimos un montón de primeras veces, comimos, platicamos horas y simplemente disfrutamos estar juntos. Todavía me da risa acordarme de la gente viéndonos raro mientras nosotros estábamos en nuestro propio rollo, riéndonos de cosas que solo nosotros entendíamos.\n\nMe enamora mucho quién eres. Tu forma de sentir las cosas, tus caras, tu manera de reírte. Me encanta verte cómoda siendo tú misma, soltando tus ocurrencias y tus chistes rancios que siempre me sacan una sonrisa sin que siquiera te esfuerces.\n\nY quiero decirte algo que a lo mejor no te digo tan seguido: me encanta verte. Con el cabello suelto te ves hermosa, pero más allá de eso, me encanta que logras que cualquier lugar se sienta bien nada más porque estás tú ahí.\n\nMe das muchísima paz. Me gusta saber que puedo contarte todo, mis días buenos, mis problemas y mis risas, teniendo la seguridad de que puedo ser yo mismo contigo.\n\nGracias por este primer año, morchi. Gracias por cada abrazo, cada risa, por dejarme conocerte de verdad y por hacerme sentir tan querido todos los días.\n\nEspero que este año sea solo el principio de todo lo que nos falta vivir. Quiero seguir haciendo recuerdos contigo.\n\nTe quiero muchísimo, morchi. ❤️\nFeliz primer aniversario, mi amor.",
+    "signature": "Omar"
   },
   "photos": [
     "fotos/01-2026-06-19-carrusel.jpg",
@@ -28,5 +28,28 @@
     "thumbs_up",
     "open_palm"
   ],
-  "secretHint": ""
+  "secretHint": "Lo que hacemos en las fotos",
+  "phrases": [
+    "El parque siempre va a ser nuestro lugar seguro.",
+    "La vida nos volvió a juntar en el momento exacto.",
+    "Lo nuestro no fue de la nada: lo construimos los dos.",
+    "Con el cabello suelto te ves hermosa.",
+    "Tus chistes rancios siempre me sacan una sonrisa.",
+    "Me enamora tu manera de reírte.",
+    "Me encantan tus caras.",
+    "Contigo puedo ser yo mismo.",
+    "Me das muchísima paz.",
+    "Cualquier lugar se siente bien si estás tú.",
+    "Nadie entendía de qué nos reíamos, y estaba perfecto.",
+    "Gracias por cada abrazo y cada risa.",
+    "Más carruseles, más dinosaurios y más tardes contigo.",
+    "Quiero seguir haciendo recuerdos contigo.",
+    "Eres mi persona favorita.",
+    "Te quiero muchísimo, morchi."
+  ],
+  "youtube": [
+    "https://www.youtube.com/watch?v=1P-5P-0wBjo",
+    "https://www.youtube.com/watch?v=xGPeNN9S0Fg",
+    "https://www.youtube.com/watch?v=ox7RsX1Ee34"
+  ]
 }

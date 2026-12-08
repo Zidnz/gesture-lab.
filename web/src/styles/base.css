@@ -363,3 +363,20 @@ img {
 .status-icon {
   color: var(--accent);
 }
+
+/* Tema gift: botones y avisos con el degradado lila. */
+[data-theme='gift'] .btn-primary {
+  background: var(--grad-accent, var(--accent));
+  color: #1d0b33;
+}
+[data-theme='gift'] .btn-primary:hover {
+  box-shadow: 0 8px 30px rgba(185, 140, 255, 0.55);
+}
+[data-theme='gift'] .toast {
+  background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+[data-theme='gift'] .modal {
+  background: linear-gradient(170deg, #241743, var(--bg-elevated));
+}

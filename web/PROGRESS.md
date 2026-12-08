@@ -55,6 +55,22 @@ Rama `agent/web`. Este archivo se actualiza en cada hito.
   - Pulido: barra superior compacta en celular, icono de pellizco en vista de tres cuartos, alineación de la guía de gestos.
   - Capturas: `m7-*.png` (todas las rutas, escritorio y celular), `m7-movil-collage.png`, `m7-guia.png`.
 
+- **Ampliación A (rama `agent/web-a`, 8 de diciembre)**
+  - Rutas nuevas `manos`, `album`, `lluvia` y `musica` en router, app, main e inicio. `lluvia` y `musica` cargan de forma perezosa `experiences/rain/rainExperience` (`RainExperience`) y `experiences/music/musicExperience` (`MusicExperience`); por ahora son marcadores "En construcción" que Web B reemplaza. Títulos y leyendas en `experiences/metas.ts`.
+  - **Gestos de movimiento** (`core/motion.ts`, integrado en el motor y publicado en el bus como `heart`, `swipe` y `clap`; el estado vivo está en `engine.motion`):
+    - Corazón con las manos: puntas de índices juntas arriba y de pulgares abajo, eje casi vertical, una palma a cada lado y nudillos hacia afuera. Distancias en el espacio isótropo del contrato (x por aspecto) divididas entre el tamaño de la mano. Se activa tras 350 ms sostenido, umbral de contacto 1.4x más holgado mientras está activo y tolera 300 ms de pérdida.
+    - Deslizar: velocidad del centro de la palma en una ventana de 180 ms (tamaños de mano por segundo), recorrido mínimo, eje dominante, histéresis (se rearma bajo 2 manos/s) y enfriamiento de 650 ms. Se suprime durante el corazón y cuando las dos manos se acercan o alejan entre sí.
+    - Aplauso: la distancia entre palmas cae de más de 2.1 a menos de 1.15 tamaños de mano en 450 ms; enfriamiento 800 ms.
+    - Pruebas: `tests/motion.test.ts` (tamaños, posiciones, aspectos 16:9/4:3/vertical, casos negativos, histéresis, enfriamiento) y `tests/motionReplay.test.ts` (escenarios completos por el motor real). Escenarios nuevos: `hands`, `album`, `swipes` (poses de dos manos en `core/replay/twoHands.ts`).
+  - **Corazón con las manos** (`#/manos`): contorno luminoso suavizado que crece con el avance, fuegos artificiales de corazones en canvas 2D (sprites precalculados, tope de 1600 partículas), frase grande animada por palabra (`personal.phrases` o las de ejemplo, sin repetir), contador. Aplauso = otra ráfaga. Respaldo: botones y tocar la pantalla.
+  - **Álbum** (`#/album`): carrusel 3D con CSS (perspectiva, giro de página al cambiar), carga perezosa de fotos vecinas. Deslizar izquierda/derecha cambia, pellizco con dos manos hace zoom continuo y con una mano sostenida alterna el acercamiento, paz muestra u oculta el pie, mano abierta quieta 1.5 s inicia o detiene la presentación (4.2 s por foto). Pie: `captions[i]`, si no la fecha del nombre ("19 de junio de 2026"), si no una frase. Botones, flechas del teclado y arrastre táctil.
+  - **Extras**: Dibujar tiene pincel de corazones y estrellas y deslizar la mano abierta hacia arriba borra; Portal cambia de foto también al deslizar; Corazón 3D gira rápido al deslizar y estalla con el aplauso; Mensaje secreto muestra una frase al completar cada paso.
+  - **Cargar recuerdos**: campos de frases (una por línea), pies de foto (una línea por foto; los vacíos intermedios se conservan para no desfasar) y links de YouTube.
+  - Inicio: ocho tarjetas y guía con los gestos nuevos (iconos SVG compuestos con el modelo de mano, sin emojis). La leyenda de cada experiencia acepta `special` para estos gestos.
+  - Capturas: `/home/claude/screens/web2/a-*.png`.
+  - Decisión: deslizar a la izquierda trae la siguiente foto (como pasar página), en álbum y portal.
+  - Pendiente: probar umbrales de corazón, deslizar y aplauso con cámara real (solo se validaron con manos sintéticas).
+
 ## Siguientes (fuera del alcance de hoy)
 
 - Probar con cámara real y ajustar umbrales del RuleClassifier con datos reales (o usar el modelo de `ml/` cuando exista `model.json`).

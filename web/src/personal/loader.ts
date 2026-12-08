@@ -16,6 +16,14 @@ function strList(v: unknown): string[] {
   return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x.trim().length > 0) : [];
 }
 
+/** Pies de foto: se conservan los vacíos intermedios para no desfasar el orden de las fotos. */
+function captionList(v: unknown): string[] {
+  if (!Array.isArray(v)) return [];
+  const out = v.map((x) => (typeof x === 'string' ? x.trim() : ''));
+  while (out.length > 0 && !out[out.length - 1]) out.pop();
+  return out;
+}
+
 /** Valida y completa un objeto de configuración con valores por defecto. */
 export function sanitizeConfig(raw: unknown): Omit<PersonalConfig, 'photos'> & { photos: string[] } {
   const r = (raw ?? {}) as Record<string, unknown>;
@@ -32,7 +40,7 @@ export function sanitizeConfig(raw: unknown): Omit<PersonalConfig, 'photos'> & {
     secretSequence: seq.length >= 2 ? seq : [...DEFAULT_SEQUENCE],
     secretHint: str(r.secretHint),
     phrases: strList(r.phrases),
-    captions: strList(r.captions),
+    captions: captionList(r.captions),
     youtube: strList(r.youtube),
   };
 }

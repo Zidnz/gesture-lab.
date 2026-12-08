@@ -1,0 +1,13 @@
+{
+  "herName": "Nombre de ella",
+  "fromName": "Tu nombre",
+  "startDate": "2025-11-08",
+  "letter": {
+    "title": "Para ti",
+    "body": "Primer párrafo de la carta.\n\nSegundo párrafo. Los saltos de línea se respetan y el texto aparece letra por letra.",
+    "signature": "Con amor, tu nombre"
+  },
+  "photos": ["fotos/01.jpg", "fotos/02.jpg", "fotos/03.jpg"],
+  "secretSequence": ["peace", "thumbs_up", "open_palm"],
+  "secretHint": "Una pista opcional que se muestra solo si se pide."
+}

@@ -46,7 +46,7 @@ python -m desktop --config mi_config.yaml  # cambia solo las claves que pongas e
 | Inicia desarmado | No hace nada hasta que lo armes |
 | Armar / desarmar | Sostén un **puño** 1 segundo (se alterna; hay que soltar el puño para volver a alternar) |
 | Desarmado automático | Si la mano desaparece 0.8 s, se desarma y suelta cualquier botón |
-| Tecla de pánico | `Ctrl+Alt+X` (global) o `ESC` en la vista previa: desarma y bloquea el rearmado 3 s |
+| Tecla de pánico | `Ctrl+Alt+X` (global) o `ESC` en la vista previa: desarma y bloquea el rearmado 3 s. Si la tecla global no se puede registrar (Wayland, permisos de macOS), el agente lo avisa en consola al iniciar; con `--no-preview` queda solo `Ctrl+C` |
 | Salir | `q` en la vista previa o `Ctrl+C` en la terminal |
 
 ### Perfil `mouse`
@@ -101,7 +101,7 @@ Todo está en [`config.yaml`](config.yaml): gestos de cada acción, zona activa,
 python -m pytest desktop/tests
 ```
 
-Las pruebas usan **acciones simuladas** (`SimulatedBackend`) y landmarks sintéticos: nunca mueven el mouse real. Cubren armado y desarmado, desarmado por mano perdida, pánico con bloqueo, movimiento y clic, scroll, deslizamientos con histéresis, pausa, la señal de ayuda con el agente desarmado, y un recorrido completo landmarks -> reglas -> acciones.
+Las pruebas usan **acciones simuladas** (`SimulatedBackend`) y landmarks sintéticos: nunca mueven el mouse real. Cubren armado y desarmado, la carrera entre la tecla de pánico (otro hilo) y el armado, desarmado por mano perdida, pánico con bloqueo, movimiento y clic, scroll, deslizamientos con histéresis, pausa, la señal de ayuda con el agente desarmado, y recorridos completos landmarks -> reglas o model.json -> acciones.
 
 ## Limitaciones
 

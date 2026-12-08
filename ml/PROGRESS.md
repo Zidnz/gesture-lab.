@@ -8,7 +8,7 @@
 - **M3** Notebooks 01 (EDA) y 02 (modelado) ejecutados con datos sintéticos; `scripts/train.py` y `scripts/export.py`; `export/model.json` (valida contra el esquema) y `export/model_cases.json` (19 casos con aspect 4:3 y 16:9).
 - **Contrato v2 integrado** (merge de main 221bce3): `normalize`/`normalize_batch` reciben `aspect` = ancho/alto; el dataset tiene `frame_w`/`frame_h`; el generador simula 640x480 y 1280x720 con ruido isotrópico en píxeles. Pruebas contra los nuevos fixtures en verde. Notebook 02 incluye el experimento antes/después de la corrección.
 
-- **M4** Detector de la señal de ayuda (`gesturelab/sequence.py`, máquina de estados sobre probabilidades suavizadas) y notebook 03: 300 señales, 300 casi-positivos de 5 tipos y 4 h de actividad normal simuladas. Elegida la regla permisiva (paso 2 = fist_over_thumb o fist) con umbral 0.5: detección 0.977 [IC95 0.953-0.989], 1.99 falsas alarmas/h (cota sup. 3.6). Sintéticos.
+- **M4** Detector de la señal de ayuda (`gesturelab/sequence.py`) y notebook 03. Regla permisiva (paso 2 = fist_over_thumb o fist) con umbral 0.5, elegida en un conjunto de selección y evaluada en 3 conjuntos de prueba nuevos: detección media 0.969 (rango 0.963-0.977), 1.4 falsas alarmas/h; el límite inferior de Wilson por réplica queda bajo 0.95 en 2 de 3, así que la meta no está demostrada con confianza. Dispara en ~93 % de los casi-positivos "pulgar doblado -> puño con pulgar fuera". Sintéticos.
 
 - **M5** Agente de escritorio `python -m desktop`: misma interfaz Classifier (reglas o model.json con NumPy), suavizado con histéresis, perfiles mouse (One Euro + zona activa, pinza = clic, peace = scroll) y presentación (velocidad de muñeca con histéresis, palma quieta = pausa), armado con puño 1 s, desarmado por mano perdida, tecla de pánico con bloqueo, señal de ayuda con alerta local, acciones detrás de una interfaz (simuladas en pruebas). 15 pruebas. Verificado con video y pantalla virtual; **no con cámara real**.
 
@@ -18,6 +18,13 @@
 - Capturar el dataset real con `docs/PROTOCOLO.md`, reentrenar (`train.py`, `export.py`) y reejecutar los notebooks con `GESTURELAB_SOURCE=raw`.
 - Grabar secuencias reales de la señal de ayuda y de actividad normal para evaluar el detector fuera de la simulación.
 - Probar `scripts/capture.py` y `python -m desktop` con cámara real (no verificado aquí).
+
+## Correcciones tras la revisión independiente
+- Notebook 03: selección y prueba con semillas distintas (antes se elegía y reportaba con las mismas secuencias y el criterio pasaba por muy poco).
+- README de ml/: redacción "pipeline listo para datos propios; resultados con datos sintéticos"; falsas en none (12.2 %), precisión por pliegue (0.972-0.989), por cuadro antes del suavizado, y precisión esperada con 50 % y 80 % de none (~0.87 y ~0.62); ECE con ajuste cruzado (0.005); tamaño real del modelo (133 KB).
+- Desktop: candado entre `panic()` (hilo de pynput) y `process()`; prueba que reproduce la carrera (falla sin el candado, pasa con él); aviso en consola si la tecla de pánico global no está disponible o la sesión es Wayland.
+- Modelo de MediaPipe con versión fija (`float16/1`) y verificación SHA-256; scipy y pandas fijados en los requirements.
+- `export.py` solo escribe en `ml/export/` (model.json y model_cases.json); no toca contracts/.
 
 ## Decisiones y su porqué
 - **Desktop usa reglas por defecto**: mientras model.json esté entrenado con sintéticos, las reglas aciertan más en manos reales (4/4 vs. 3/4 en la prueba de humo).

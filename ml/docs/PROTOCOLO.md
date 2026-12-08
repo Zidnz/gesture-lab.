@@ -21,6 +21,8 @@ python ml/scripts/capture.py --participant P01 --session s1
 | `u` | Deshacer la última ráfaga (si te equivocaste de gesto) |
 | `q` / `ESC` | Salir |
 
+La ventana se muestra en espejo para que sea natural, pero a MediaPipe se le entrega el cuadro sin espejar, igual que en la app web: así los landmarks guardados son compatibles con la web y el escritorio.
+
 Cada ráfaga se guarda al terminar, así que cerrar la ventana no pierde lo ya capturado. El archivo queda como `ml/data/raw/P01_s1_<fecha>.csv`.
 
 ## 2. Cuánto capturar

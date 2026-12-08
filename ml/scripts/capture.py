@@ -44,7 +44,8 @@ def parse_args(argv=None):
     p.add_argument("--target", type=int, default=150, help="meta de cuadros por clase en esta sesión")
     p.add_argument("--format", choices=["csv", "parquet"], default="csv")
     p.add_argument("--out", type=Path, default=RAW_DIR)
-    p.add_argument("--no-mirror", action="store_true", help="no voltear el cuadro (por defecto se usa vista espejo)")
+    p.add_argument("--no-mirror-view", action="store_true",
+                   help="mostrar la imagen sin espejo (la detección nunca se espeja; ver gesturelab/mp.py)")
     return p.parse_args(argv)
 
 
@@ -94,7 +95,7 @@ def draw_overlay(frame, sess: CaptureSession, now_ms: int, hand, fps: float):
 def main(argv=None) -> int:
     import cv2
 
-    from gesturelab.mp import HandDetector, draw_hand
+    from gesturelab.mp import HandDetector, draw_hand, mirror_for_display
 
     args = parse_args(argv)
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -115,7 +116,7 @@ def main(argv=None) -> int:
     t0 = time.monotonic()
     last, fps = t0, 0.0
     win = "gesture-lab captura"
-    with HandDetector(num_hands=1, mirror=not args.no_mirror) as det:
+    with HandDetector(num_hands=1) as det:
         while True:
             ok, frame = cap.read()
             if not ok:
@@ -124,8 +125,11 @@ def main(argv=None) -> int:
             hand = hands[0] if hands else None
             now_ms = int(time.time() * 1000)  # marca de tiempo real (epoch, ms) que se guarda en el CSV
             sess.update(now_ms, hand, view.shape)
-            if hand is not None:
-                draw_hand(view, hand.landmarks)
+            shown = [hand.landmarks] if hand is not None else []
+            if not args.no_mirror_view:  # espejo solo para la pantalla; se guarda lo que vio MediaPipe
+                view, shown = mirror_for_display(view, hands[:1])
+            for lm in shown:
+                draw_hand(view, lm)
             t = time.monotonic()
             fps = 0.9 * fps + 0.1 / max(t - last, 1e-3)
             last = t

@@ -8,11 +8,13 @@
 - **M3** Notebooks 01 (EDA) y 02 (modelado) ejecutados con datos sintéticos; `scripts/train.py` y `scripts/export.py`; `export/model.json` (valida contra el esquema) y `export/model_cases.json` (19 casos con aspect 4:3 y 16:9).
 - **Contrato v2 integrado** (merge de main 221bce3): `normalize`/`normalize_batch` reciben `aspect` = ancho/alto; el dataset tiene `frame_w`/`frame_h`; el generador simula 640x480 y 1280x720 con ruido isotrópico en píxeles. Pruebas contra los nuevos fixtures en verde. Notebook 02 incluye el experimento antes/después de la corrección.
 
+- **M4** Detector de la señal de ayuda (`gesturelab/sequence.py`, máquina de estados sobre probabilidades suavizadas) y notebook 03: 300 señales, 300 casi-positivos de 5 tipos y 4 h de actividad normal simuladas. Elegida la regla permisiva (paso 2 = fist_over_thumb o fist) con umbral 0.5: detección 0.977 [IC95 0.953-0.989], 1.99 falsas alarmas/h (cota sup. 3.6). Sintéticos.
+
 ## En curso
-- M4: notebook 03 (señal de ayuda).
+- M5: agente de escritorio.
 
 ## Siguiente
-- M5 agente de escritorio. M6 READMEs y pulido.
+- M6 READMEs y pulido.
 
 ## Decisiones y su porqué
 - **Se guardan landmarks crudos, no normalizados.** Si la normalización cambia, no hay que recapturar.
@@ -24,9 +26,10 @@
 - **MLP (64, 32)** como modelo exportado: mejor promedio, pero empata en la práctica con la logística; se elige por exportabilidad y latencia (~60 us por cuadro en NumPy).
 - **Temperatura incorporada a la última capa** (W/T, b/T): web y escritorio no cambian nada. ECE 0.041 -> 0.006 (sintéticos).
 - **Umbral: máxima cobertura con precisión de acciones >= 0.98 por cuadro** sobre predicciones fuera de pliegue calibradas (umbral 0.91, cobertura 0.81). Con 0.99 la cobertura caía a ~0.5; el suavizado temporal absorbe cuadros aislados.
+- **Umbral de la señal de ayuda con criterio asimétrico**: se exige que el límite inferior del IC de Wilson de la detección sea >= 95 % y, entre esas configuraciones, la de menos falsas alarmas. Una alarma perdida cuesta más que una falsa; la molestia de las falsas se maneja en la interfaz (alerta local descartable), no subiendo el umbral.
 - **Prototipos de pulgar calibrados con 4 imágenes públicas reales** de MediaPipe (anecdótico). La prueba de humo muestra la brecha sim-to-real: las reglas aciertan 4/4, el MLP sintético 3/4 y asigna `fist` con 0.99 a una mano abierta real. El model.json sintético no debe usarse para nada importante; reglas como respaldo.
 
-- **Vista espejo al capturar** (`mirror=True`): MediaPipe asume entrada espejada para reportar la lateralidad. Voltear x e intercambiar la lateralidad deja igual el vector normalizado, así que no rompe compatibilidad con la web mientras la lateralidad sea coherente con la imagen que vio MediaPipe.
+- **Convención de entrada a MediaPipe = la de web/: cuadro sin espejar, lateralidad tal cual, aspect = ancho/alto; el espejo es solo de pantalla.** Al principio capturaba con el cuadro espejado, suponiendo que daba igual (voltear x e intercambiar lateralidad deja igual el vector normalizado). Lo verifiqué con 6 manos reales de imágenes públicas de MediaPipe: la lateralidad sí se intercambia, pero el vector NO sale igual, porque MediaPipe no es simétrico ante el espejo (sobre todo en z). La diferencia entre convenciones (L2 de 0.25 a 0.87) es de 3 a 14 veces el ruido de desplazar la imagen 6 px (L2 de 0.04 a 0.08). Por eso cambié captura (y desktop) a la convención de web. Prueba: `tests/test_convention.py`; datos: `scripts/public_hands_fixture.py`. Lección: una equivalencia teórica se comprueba con datos antes de apoyarse en ella.
 - **Captura en ráfagas con `stride 2`** y columnas extra `hand_score`, `frame_w`, `frame_h` (la resolución permite estudiar el efecto de la relación de aspecto).
 
 ## Observaciones al contrato (no se modificó contracts/)

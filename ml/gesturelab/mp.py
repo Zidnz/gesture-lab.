@@ -47,15 +47,20 @@ class HandObservation:
 class HandDetector:
     """Detecta manos en cuadros BGR de OpenCV.
 
-    mirror=True voltea el cuadro horizontalmente antes de detectar (vista de
-    espejo, como una selfie). MediaPipe asume entrada espejada para reportar la
-    lateralidad, así que con mirror=True "Right" corresponde a la mano derecha
-    real. Nota: voltear x y a la vez intercambiar la lateralidad deja intacto el
-    vector normalizado, así que el modelo es compatible con ambas convenciones
-    siempre que la lateralidad sea coherente con la imagen que vio MediaPipe.
+    Convención (la misma que web/): a MediaPipe se le entrega el cuadro TAL COMO LO
+    DA LA CÁMARA, sin espejar, y la lateralidad se toma tal como la reporta. El efecto
+    espejo es solo de presentación: ``mirror_for_display`` voltea la imagen y las x de
+    los landmarks para dibujar.
+
+    Por qué no da igual espejar antes de detectar: en teoría, voltear x e intercambiar
+    la lateralidad deja igual el vector normalizado, pero MediaPipe no es simétrico
+    ante el espejo (sobre todo en z). Medido con imágenes públicas de prueba, la
+    diferencia entre convenciones es de 3 a 12 veces mayor que la que produce desplazar
+    la imagen 6 píxeles (ver ml/scripts/public_hands_fixture.py y tests/test_convention.py).
+    ``mirror=True`` existe solo para ese experimento.
     """
 
-    def __init__(self, num_hands: int = 1, mirror: bool = True, model_path: str | Path | None = None,
+    def __init__(self, num_hands: int = 1, mirror: bool = False, model_path: str | Path | None = None,
                  min_detection_confidence: float = 0.5, min_tracking_confidence: float = 0.5,
                  video_mode: bool = True):
         import mediapipe as mp
@@ -76,7 +81,11 @@ class HandDetector:
         self._last_ts = -1
 
     def detect(self, frame_bgr: np.ndarray, timestamp_ms: int | None = None) -> tuple[list[HandObservation], np.ndarray]:
-        """Devuelve (manos ordenadas por confianza, cuadro tal como lo vio MediaPipe en BGR)."""
+        """Devuelve (manos ordenadas por confianza, cuadro tal como lo vio MediaPipe en BGR).
+
+        Los landmarks están en las coordenadas del cuadro que vio MediaPipe: son los que se
+        guardan y se clasifican. Para mostrar en espejo usa ``mirror_for_display``.
+        """
         import cv2
 
         if self.mirror:
@@ -105,6 +114,18 @@ class HandDetector:
 
     def __exit__(self, *exc):
         self.close()
+
+
+def mirror_for_display(frame_bgr: np.ndarray, hands: list[HandObservation]) -> tuple[np.ndarray, list[np.ndarray]]:
+    """Vista espejo para la pantalla: voltea la imagen y las x de los landmarks (solo para dibujar)."""
+    import cv2
+
+    flipped = []
+    for h in hands:
+        lm = h.landmarks.copy()
+        lm[:, 0] = 1.0 - lm[:, 0]
+        flipped.append(lm)
+    return cv2.flip(frame_bgr, 1), flipped
 
 
 HAND_CONNECTIONS = [

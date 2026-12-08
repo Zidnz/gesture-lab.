@@ -7,7 +7,7 @@
 - M2: señales por cuadro y 10 features por ventana (`falldet/features.py`), etiquetado de ventanas, baseline de umbrales (`falldet/detector.py`), lógica de alarma (k ventanas seguidas + periodo refractario) y métricas por evento (`falldet/evaluation.py`). 20 pruebas con series sintéticas.
 - Baseline con umbrales fijados a priori (cadera baja >= 0.8 torsos, a >= 1.5 torsos/s, torso >= 50 grados), evaluado sobre las 70 secuencias (no hay entrenamiento, así que no hay fuga): detecta 22/30 caídas, 8 falsas alarmas en 4.6 min de actividad normal (todas en ADL donde la persona se acuesta a propósito).
 
-- M3: `scripts/evaluate.py` (validación anidada agrupada por secuencia, 5 externos x 4 internos; el umbral se elige solo con los folds internos) y `scripts/train.py` (modelo final para la demo, semilla 42). Resultados con datos reales en `results/metrics.json`:
+- M3: `scripts/evaluate.py` (validación anidada agrupada por secuencia, 5 externos x 4 internos; el umbral se elige solo con los folds internos) y `scripts/train.py` (modelo final para la demo, semilla 42). Resultados con datos reales (solo semilla 42; ver la corrección con 10 semillas más abajo):
 
   | detector | caídas detectadas | falsas alarmas (4.6 min de ADL) | latencia mediana |
   |---|---|---|---|
@@ -20,6 +20,8 @@
 
 - M5: `falldet/online.py` (detector en línea con búfer; una prueba verifica que da los mismos puntajes que el pipeline por lotes), `scripts/demo_webcam.py` (ventana de vista previa con esqueleto, barra de puntaje, aviso permanente de "no es dispositivo médico", alerta roja en pantalla y sonido local; modo `--headless` y `--video`), README de portafolio. 25 pruebas.
 - Demo probada sin cámara con videos del dataset en modo `--headless` (alarma en fall-01 y fall-30, ninguna en adl-01, adl-13, adl-31; son secuencias de entrenamiento del modelo final, así que solo prueba que funciona). La ventana gráfica no se pudo probar aquí (sin pantalla ni cámara); la función de dibujo se verificó sobre un lienzo sintético.
+
+- Revisión independiente (correcciones): se quitó la ruta absoluta de los notebooks (copia de figuras opcional con `FALL_FIGURES_COPY_DIR`); la validación anidada ahora se repite con 10 semillas. Resultado: baseline 27/30 con 12-14 FA; RF mediana 28/30 (25-28) con 4 FA (3-7); GB mediana 28/30 (26-29) con 4 FA (2-7). La semilla 42 había sido un caso favorable. RF y GB se traslapan: no hay ganador. README con sección de sesgo optimista por decisiones de diseño, desglose de la actividad normal (4.31 min ADL + 0.27 min antes de las caídas) y licencia CC BY-NC-SA de los derivados.
 
 ## Siguiente (lo que falta y debe hacer Omar)
 - Probar la demo con su cámara real (`python fall/scripts/demo_webcam.py`) sobre colchón, y anotar cuántas falsas alarmas da en su día normal.

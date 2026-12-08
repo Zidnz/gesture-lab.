@@ -16,6 +16,7 @@ En el cuidado de personas mayores, una caída es grave no solo por el golpe sino
 - **Licencia:** Creative Commons BY-NC-SA 4.0, uso académico no comercial.
 - **Cita:** Kwolek, B., Kepski, M. (2014). *Human fall detection on embedded platform using depth maps and wireless accelerometer*. Computer Methods and Programs in Biomedicine, 117(3), 489-501.
 - **Qué se usa:** solo la cámara frontal (`cam0`) y solo su imagen RGB, tomada de los videos de vista previa del sitio (320x240, ~90 MB en total en lugar de ~4.2 GB de PNG). Las ADL solo existen en `cam0`; mezclar la cámara del techo crearía un atajo ("cámara del techo = caída").
+- **Licencia de lo derivado:** las figuras de `figures/`, los CSV y `metrics.json` de `results/` y las salidas de los notebooks son derivados del UR Fall Detection Dataset y quedan bajo **CC BY-NC-SA 4.0** (uso no comercial, con atribución y misma licencia).
 - **Qué NO se sube al repositorio:** video, cuadros, keypoints, features ni modelos entrenados (son derivados de un dataset CC BY-NC-SA; se regeneran con los scripts en unos minutos). Sí se versionan las métricas agregadas (`results/`) y las figuras (gráficas y esqueletos, nunca imágenes de personas).
 
 ## Pipeline
@@ -34,24 +35,44 @@ Features (todas explicadas en `notebooks/02_features_y_modelo.ipynb`): caída de
 
 ## Resultados (datos reales)
 
-Validación cruzada **anidada y agrupada por secuencia**: 5 folds externos; en cada uno, el umbral se elige solo con validación interna sobre las secuencias de entrenamiento, con la política *"el umbral más alto que todavía detecta al menos el 90 % de las caídas"*. Ninguna secuencia de prueba influye en el modelo ni en su umbral.
+Validación cruzada **anidada y agrupada por secuencia**: 5 folds externos; en cada uno, el umbral se elige solo con validación interna sobre las secuencias de entrenamiento, con la política *"el umbral más alto que todavía detecta al menos el 90 % de las caídas"*. Ninguna secuencia de prueba influye en el modelo ni en su umbral. Como con 70 secuencias la partición mueve el resultado, la validación anidada se **repite con 10 semillas** (0 a 9).
 
-| detector | caídas detectadas | falsas alarmas en 4.6 min de ADL | FA por hora (IC 95 %) | latencia mediana desde el impacto |
+"Actividad normal" = 4.6 min en total: **4.31 min de ADL** más **0.27 min** previos al inicio de cada caída (donde una alarma también es falsa).
+
+Formato: mediana [rango intercuartil] (mínimo-máximo) entre las 10 semillas.
+
+| detector | caídas detectadas (de 30) | falsas alarmas en 4.6 min de actividad normal | FA por hora | latencia mediana desde el impacto (s) |
 |---|---|---|---|---|
-| baseline de umbrales | 27/30 (90 %) | 12 (12 de 40 ADL) | 157 (81-274) | +0.10 s |
-| **random forest** | **27/30 (90 %)** | **2** (2 de 40 ADL) | 26 (3-95) | -0.10 s |
-| gradient boosting | 26/30 (87 %) | 1 (1 de 40 ADL) | 13 (0-73) | -0.17 s |
+| baseline de umbrales | 27 [27-27] (27-27) | 13 [13-13] (12-14) | 170 [170-170] (157-183) | +0.10 |
+| random forest | 28 [26-28] (25-28) | 4 [3-4] (3-7) | 52 [43-52] (39-92) | -0.09 [-0.10 a -0.07] |
+| gradient boosting | 28 [27-28] (26-29) | 4 [3-6] (2-7) | 52 [39-72] (26-92) | -0.13 [-0.13 a -0.10] |
 
-`python fall/scripts/evaluate.py` reproduce esta tabla (semilla 42). Latencia negativa = la alarma llega mientras la persona aún va cayendo, según las etiquetas.
+`python fall/scripts/evaluate.py` reproduce esta tabla (unos 10 min en 1 proceso; `results/metrics.json` guarda cada semilla). Latencia negativa = la alarma llega mientras la persona aún va cayendo, según las etiquetas.
 
-![Curva de umbral](figures/03_curva_umbral.png)
+![Variación entre semillas](figures/03_variacion_por_semilla.png)
 
 **Cómo leerlo honestamente:**
 
-- Con el recall fijado cerca del 90 % por la política, los modelos aprendidos cuestan **muchas menos falsas alarmas** que la regla fija. Esa es la conclusión robusta.
-- Solo hay **4.6 minutos** de actividad normal en todo el dataset, así que 1 falsa alarma equivale a ~13 por hora y los intervalos son enormes. Incluso 26 por hora sería **inaceptable** en una casa (una cada ~2 minutos); y las ADL del dataset son actividades difíciles a propósito, no un día típico. **No sabemos** cuántas falsas alarmas daría en un hogar.
-- El recall 27/30 tiene un intervalo de confianza del 73 % al 98 %.
-- Un split aleatorio de ventanas habría dado *average precision* 0.995 en lugar de 0.913: ventanas vecinas comparten el 95 % de sus cuadros y el modelo "memoriza" en lugar de generalizar (notebook 02).
+- Los rangos del baseline y de los modelos aprendidos **no se traslapan**: con un recall parecido (forzado por la política), los modelos cuestan bastante menos falsas alarmas que la regla fija. Esa es la conclusión robusta.
+- Random forest y gradient boosting **se traslapan por completo**: no hay ganador entre ellos con estos datos.
+- La semilla 42, que se usó durante el desarrollo, resultó un caso **favorable** (RF 27/30 con 2 FA; GB 26/30 con 1 FA). Reportar solo esa corrida habría exagerado el resultado; el notebook 03 la usa solo para el análisis cualitativo de errores.
+- Solo hay 4.6 minutos de actividad normal, así que 1 falsa alarma equivale a ~13 por hora. Unas 50 por hora (la mediana) serían **inaceptables** en una casa (casi una por minuto); y las ADL del dataset son actividades difíciles a propósito, no un día típico. **No sabemos** cuántas falsas alarmas daría en un hogar.
+- Con 30 caídas, cada una mueve el recall 3.3 puntos; 27/30 tiene un intervalo de confianza exacto del 73 % al 98 %.
+- Un split aleatorio de ventanas habría dado *average precision* 0.995 en lugar de 0.913 (semilla 42): ventanas vecinas comparten el 95 % de sus cuadros y el modelo "memoriza" en lugar de generalizar (notebook 02).
+
+![Curva de umbral](figures/03_curva_umbral.png)
+
+## Sesgo optimista por decisiones de diseño
+
+La validación anidada protege la elección del **umbral**, pero **no** protege contra decisiones del pipeline que se tomaron o ajustaron después de ver resultados de la evaluación externa con estas mismas 70 secuencias:
+
+- **Horizonte de la escala de referencia 3 s -> 10 s:** el cambio se motivó por un defecto visible en una gráfica, pero se hizo después de ver métricas y se mantuvo.
+- **Ventana de 1.5 s:** se fijó antes de evaluar, pero luego se comparó con 1.0 y 2.0 s sobre las mismas secuencias (notebook 03).
+- **Rejilla de umbrales más fina cerca de 1:** se agregó al ver que el gradient boosting siempre quedaba en el tope de la rejilla.
+- **Quitar `missing_frac` del modelo:** se decidió viendo la diferencia de detección entre caídas y ADL en estos datos.
+- **Parámetros de extracción** (confianza 0.3, escala x2, modelo lite) se probaron en `fall-01`, que también está en la evaluación.
+
+Cada decisión tiene una justificación razonable, pero todas se tomaron mirando estos datos. El desempeño en secuencias realmente nuevas (otro dataset, otras personas, otra cámara) probablemente será **peor** que el de la tabla. La forma correcta de medirlo es un conjunto de prueba externo que no se haya tocado durante el desarrollo.
 
 **Errores** (notebook 03): se pierden caídas **desde una silla** (la cadera baja menos y más lento), una caída **muy cerca de la cámara** (la escala de referencia del torso queda mal) y caídas en el **borde inferior** del cuadro. Las falsas alarmas vienen de bajar al piso a propósito rápidamente (arrodillarse, acostarse, moverse a gatas).
 
@@ -78,8 +99,8 @@ Desde la raíz del repositorio, con Python 3.13:
 ```bash
 pip install -r fall/requirements.txt
 python fall/scripts/extract_pose.py      # descarga ~90 MB y extrae la pose (~2-3 min, 1 proceso)
-python fall/scripts/evaluate.py          # validación anidada: imprime la tabla de resultados (~1 min)
-python fall/scripts/train.py             # entrena el modelo final para la demo (semilla 42)
+python fall/scripts/evaluate.py          # validación anidada repetida (10 semillas): imprime la tabla (~10 min)
+python fall/scripts/train.py             # entrena el modelo final para la demo (RF por defecto: no es mejor que GB, solo una elección)
 python fall/scripts/demo_webcam.py       # demo en vivo con la cámara (q = salir, r = reiniciar)
 python -m pytest fall/tests -q           # 25 pruebas con series sintéticas
 ```

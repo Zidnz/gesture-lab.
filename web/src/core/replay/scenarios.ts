@@ -7,6 +7,7 @@ import type { GestureLabel } from '../types';
 import { lerpPose, type HandPose } from './handModel';
 import { framePose, gesturePose } from './poses';
 import { placeHand, VIRTUAL_H, VIRTUAL_W, type HandPlacement } from './synth';
+import { clapHand, heartHands } from './twoHands';
 
 type Pt = [number, number];
 
@@ -27,6 +28,8 @@ export interface Segment {
   dur: number;
   right?: HandKey;
   left?: HandKey;
+  /** Manos colocadas a mano (poses de dos manos como el corazón); reemplaza a right/left. */
+  custom?: (u: number) => ScenarioHand[];
 }
 
 export interface ScenarioHand {
@@ -148,6 +151,80 @@ export function buildScenario(id: string, opts: ScenarioOptions = {}): Scenario 
       segs.push({ dur: 6000 });
       return { id, title: 'Mensaje secreto', loop: false, segments: segs };
     }
+    case 'hands': {
+      // Corazón con las manos, se separan, aplauso, y otro corazón más grande.
+      const apart = (u: number, c: [number, number], hgt: number, from: number, to: number) => heartHands(c, hgt, from + (to - from) * u);
+      const clap = (from: number, to: number) => (u: number) => {
+        const half = from + (to - from) * u;
+        return [clapHand('right', 0.5 + half, 0.55), clapHand('left', 0.5 - half, 0.55)];
+      };
+      return {
+        id,
+        title: 'Corazón con las manos',
+        loop: true,
+        segments: [
+          { dur: 900 },
+          { dur: 1000, custom: (u) => apart(u, [0.5, 0.5], 0.34, 0.3, 0) },
+          { dur: 2600, custom: () => heartHands([0.5, 0.5], 0.34) },
+          { dur: 700, custom: (u) => apart(u, [0.5, 0.5], 0.34, 0, 0.3) },
+          { dur: 500, custom: clap(0.22, 0.22) },
+          { dur: 200, custom: clap(0.22, 0.04) },
+          { dur: 600, custom: clap(0.04, 0.04) },
+          { dur: 400, custom: clap(0.04, 0.22) },
+          { dur: 900, custom: (u) => apart(u, [0.55, 0.5], 0.42, 0.3, 0) },
+          { dur: 2800, custom: () => heartHands([0.55, 0.5], 0.42) },
+          { dur: 900 },
+        ],
+      };
+    }
+    case 'album': {
+      const P = (at: HandKey['at'], g: GestureLabel = 'open_palm', extra: Partial<HandKey> = {}) => R(g, at, { anchor: 'palm', size: 150, ...extra });
+      return {
+        id,
+        title: 'Álbum',
+        loop: true,
+        segments: [
+          { dur: 1200 },
+          { dur: 700, right: P([0.72, 0.55]) },
+          { dur: 220, right: P(line([0.72, 0.55], [0.28, 0.55])) },
+          { dur: 1300, right: P([0.28, 0.55]) },
+          { dur: 900 },
+          { dur: 700, right: P([0.3, 0.55]) },
+          { dur: 220, right: P(line([0.3, 0.55], [0.72, 0.55])) },
+          { dur: 900, right: P([0.72, 0.55]) },
+          { dur: 900, right: P([0.7, 0.6], 'none') },
+          { dur: 1500, right: P([0.7, 0.6], 'peace') },
+          { dur: 800, right: P([0.7, 0.6], 'none') },
+          { dur: 500, right: R('pinch', [0.62, 0.55], { anchor: 'pinch' }), left: R('pinch', [0.38, 0.55], { anchor: 'pinch' }) },
+          { dur: 1600, right: R('pinch', line([0.62, 0.55], [0.8, 0.5]), { anchor: 'pinch' }), left: R('pinch', line([0.38, 0.55], [0.2, 0.5]), { anchor: 'pinch' }) },
+          { dur: 1200, right: R('none', [0.8, 0.7], { anchor: 'palm' }), left: R('none', [0.2, 0.7], { anchor: 'palm' }) },
+          { dur: 1600, right: R('pinch', line([0.8, 0.5], [0.6, 0.55]), { anchor: 'pinch' }), left: R('pinch', line([0.2, 0.5], [0.4, 0.55]), { anchor: 'pinch' }) },
+          { dur: 800 },
+          { dur: 1800, right: P([0.5, 0.55], 'open_palm', { size: 180 }) },
+          { dur: 4000 },
+        ],
+      };
+    }
+    case 'swipes': {
+      const P = (at: HandKey['at']) => R('open_palm', at, { anchor: 'palm', size: 150 });
+      return {
+        id,
+        title: 'Deslizar',
+        loop: true,
+        segments: [
+          { dur: 800, right: P([0.7, 0.5]) },
+          { dur: 220, right: P(line([0.7, 0.5], [0.3, 0.5])) },
+          { dur: 900, right: P([0.3, 0.5]) },
+          { dur: 220, right: P(line([0.3, 0.5], [0.7, 0.5])) },
+          { dur: 900, right: P([0.7, 0.5]) },
+          { dur: 400, right: P([0.5, 0.8]) },
+          { dur: 220, right: P(line([0.5, 0.8], [0.5, 0.25])) },
+          { dur: 900, right: P([0.5, 0.25]) },
+          { dur: 220, right: P(line([0.5, 0.25], [0.5, 0.8])) },
+          { dur: 900, right: P([0.5, 0.8]) },
+        ],
+      };
+    }
     case 'help':
       return {
         id,
@@ -166,7 +243,7 @@ export function buildScenario(id: string, opts: ScenarioOptions = {}): Scenario 
   }
 }
 
-export const SCENARIO_IDS = ['gestures', 'draw', 'portal', 'heart', 'secret', 'help'] as const;
+export const SCENARIO_IDS = ['gestures', 'draw', 'portal', 'heart', 'secret', 'help', 'hands', 'album', 'swipes'] as const;
 
 /** Escenario por defecto para cada ruta cuando se usa `?replay` sin nombre o `?replay=auto`. */
 export const DEFAULT_SCENARIO_BY_ROUTE: Record<string, string> = {
@@ -175,6 +252,8 @@ export const DEFAULT_SCENARIO_BY_ROUTE: Record<string, string> = {
   corazon: 'heart',
   secreto: 'secret',
   lab: 'help',
+  manos: 'hands',
+  album: 'album',
 };
 
 export function scenarioDuration(s: Scenario): number {
@@ -193,6 +272,7 @@ export function evaluateScenario(s: Scenario, tMs: number): ScenarioHand[] {
   const seg = s.segments[i]!;
   const prev = s.segments[(i - 1 + s.segments.length) % s.segments.length];
   const u = Math.min(1, t / seg.dur);
+  if (seg.custom) return seg.custom(u);
   const out: ScenarioHand[] = [];
   for (const side of ['right', 'left'] as const) {
     const key = seg[side];

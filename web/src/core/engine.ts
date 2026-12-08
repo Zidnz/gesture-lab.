@@ -5,6 +5,7 @@
  */
 import { RuleClassifier, type Classifier } from './classifier';
 import { EventBus } from './events';
+import { MotionDetector, type HeartShape, type SwipeDir } from './motion';
 import { SequenceDetector, type SequenceEvent } from './sequence';
 import { LabelSmoother } from './smoothing/labelSmoother';
 import { OneEuroVec } from './smoothing/oneEuro';
@@ -43,6 +44,12 @@ export interface EngineEvents {
   gesture: { hand: TrackedHand; label: GestureLabel; prev: GestureLabel; t: number };
   handlost: { slot: 0 | 1 };
   sequence: SequenceEvent & { slot: 0 | 1 };
+  /** Corazón con las dos manos: inicio (tras sostenerlo) y fin. */
+  heart: { phase: 'start' | 'end'; t: number; shape: HeartShape | null };
+  /** Deslizamiento rápido de una mano. */
+  swipe: { dir: SwipeDir; slot: 0 | 1; label: GestureLabel; speed: number; t: number };
+  /** Las dos palmas se juntaron rápido. `at` en coordenadas de pantalla normalizadas. */
+  clap: { t: number; at: [number, number] };
 }
 
 const LOST_AFTER_FRAMES = 4;
@@ -87,6 +94,8 @@ class Slot {
 
 export class GestureEngine {
   readonly bus = new EventBus<EngineEvents>();
+  /** Gestos de movimiento y de dos manos (corazón, deslizar, aplauso). Su estado se puede leer en cada cuadro. */
+  readonly motion = new MotionDetector();
   classifier: Classifier = new RuleClassifier();
   private readonly slots: [Slot, Slot] = [new Slot(0), new Slot(1)];
   private readonly present: TrackedHand[] = [];
@@ -106,6 +115,7 @@ export class GestureEngine {
     if (this.source) this.source.onFrame = null;
     this.source = null;
     this.slots.forEach((s) => s.reset());
+    this.motion.reset();
   }
 
   get mirrored(): boolean {
@@ -194,6 +204,11 @@ export class GestureEngine {
       }
     }
     this.present.sort((a, b) => a.slot - b.slot);
+    for (const ev of this.motion.update(this.present, frame.aspect, t)) {
+      if (ev.type === 'heart') this.bus.emit('heart', { phase: ev.phase, t: ev.t, shape: ev.shape });
+      else if (ev.type === 'swipe') this.bus.emit('swipe', { dir: ev.dir, slot: ev.slot, label: ev.label, speed: ev.speed, t: ev.t });
+      else this.bus.emit('clap', { t: ev.t, at: ev.at });
+    }
     this.last = { t, hands: this.present, fps: this.fps, inferenceMs: frame.inferenceMs, aspect: frame.aspect };
     this.bus.emit('frame', this.last);
   }

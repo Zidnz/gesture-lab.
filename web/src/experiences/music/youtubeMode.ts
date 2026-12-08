@@ -24,6 +24,8 @@ export class YouTubeMode {
   private gone = false;
   private skipTimer = 0;
   private flashTimer = 0;
+  /** Errores seguidos: si fallan todas las canciones se deja de saltar. */
+  private errorsInARow = 0;
 
   private box!: HTMLElement;
   private frameWrap!: HTMLElement;
@@ -33,6 +35,9 @@ export class YouTubeMode {
   private volText!: HTMLElement;
   private flash!: HTMLElement;
   private heart!: HTMLElement;
+  private listEl!: HTMLElement;
+  private items: { entry: number; index: number; videoId?: string; btn: HTMLButtonElement; label: HTMLElement }[] = [];
+  private titles = new Map<string, string>();
 
   constructor(private readonly ctx: ExperienceContext) {}
 
@@ -78,7 +83,20 @@ export class YouTubeMode {
 
     this.flash = h('div', { class: 'music-flash', 'aria-hidden': 'true' });
     this.heart = h('div', { class: 'music-heart', 'aria-hidden': 'true', html: icon('heart', 120) });
-    this.box = h('div', { class: 'music-yt' }, this.frameWrap, this.msg, controls);
+    this.listEl = h('ol', { class: 'music-yt-list glass', 'aria-label': 'Canciones' });
+    let n = 0;
+    entries.forEach((e, ei) => {
+      const ids = e.kind === 'videos' ? e.ids : [undefined];
+      ids.forEach((id, index) => {
+        n++;
+        const label = h('span', { class: 'music-yt-item-title' }, e.kind === 'list' ? `Lista de YouTube ${n}` : `Canción ${n}`);
+        const b = h('button', { class: 'music-yt-item', type: 'button' }, h('span', { class: 'music-yt-item-num' }, String(n).padStart(2, '0')), label);
+        b.addEventListener('click', () => this.choose(ei, index));
+        this.items.push({ entry: ei, index, videoId: id, btn: b, label });
+        this.listEl.append(h('li', {}, b));
+      });
+    });
+    this.box = h('div', { class: 'music-yt' }, h('div', { class: 'music-yt-main' }, this.frameWrap, this.msg, controls), this.listEl);
     host.append(this.box, this.flash, this.heart);
     this.d.add(() => {
       this.box.remove();
@@ -112,16 +130,22 @@ export class YouTubeMode {
       const YT = await loadYouTubeApi();
       if (this.gone) return;
       const target = h('div', {});
+      let pendingPlayer: YTPlayer | null = null;
+      this.d.add(() => {
+        if (!this.player) pendingPlayer?.destroy?.();
+      });
       this.frameWrap.replaceChildren(target);
       await new Promise<void>((resolve, reject) => {
         const timer = window.setTimeout(() => reject(new Error('YouTube no respondió a tiempo.')), READY_TIMEOUT_MS);
-        this.player = new YT.Player(target, {
+        // El objeto solo tiene sus métodos cuando llega onReady: hasta entonces no se guarda.
+        pendingPlayer = new YT.Player(target, {
           width: '100%',
           height: '100%',
           playerVars: { playsinline: 1, rel: 0, modestbranding: 1, origin: location.origin },
           events: {
-            onReady: () => {
+            onReady: (e) => {
               window.clearTimeout(timer);
+              this.player = e.target;
               resolve();
             },
             onStateChange: (e) => this.onState(e.data),
@@ -141,14 +165,51 @@ export class YouTubeMode {
     }
   }
 
-  private load(i: number, autoplay: boolean): void {
+  private choose(entry: number, index: number): void {
+    const p = this.player;
+    if (!p) return;
+    try {
+      if (entry === this.entry) p.playVideoAt(index);
+      else this.load(entry, true, index);
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  /** Marca la canción actual en la lista y pone su título si el reproductor lo da. */
+  private syncList(): void {
+    const p = this.player;
+    if (!p) return;
+    let index: number;
+    let data: { title?: string; video_id?: string } | undefined;
+    try {
+      index = Math.max(0, p.getPlaylistIndex());
+      data = p.getVideoData?.();
+    } catch {
+      return;
+    }
+    if (data?.video_id && data.title) this.titles.set(data.video_id, data.title);
+    for (const it of this.items) {
+      const current = it.entry === this.entry && (this.entries[it.entry]?.kind === 'list' || it.index === index);
+      it.btn.classList.toggle('is-current', current);
+      if (current) it.btn.setAttribute('aria-current', 'true');
+      else it.btn.removeAttribute('aria-current');
+      const title = it.videoId ? this.titles.get(it.videoId) : current ? data?.title : undefined;
+      if (title) it.label.textContent = title;
+    }
+  }
+
+  private load(i: number, autoplay: boolean, startIndex = 0): void {
     const p = this.player;
     const e = this.entries[i];
     if (!p || !e) return;
     this.entry = i;
     const arg = e.kind === 'videos' ? e.ids : { listType: 'playlist' as const, list: e.id };
     try {
-      if (autoplay) p.loadPlaylist(arg);
+      if (Array.isArray(arg)) {
+        if (autoplay) p.loadPlaylist(arg, startIndex);
+        else p.cuePlaylist(arg);
+      } else if (autoplay) p.loadPlaylist({ ...arg, index: startIndex });
       else p.cuePlaylist(arg);
       // Con una sola entrada, la lista se repite.
       p.setLoop(this.entries.length === 1);
@@ -162,16 +223,23 @@ export class YouTubeMode {
     this.playing = state === YT_STATE.PLAYING || state === YT_STATE.BUFFERING;
     this.playBtn.innerHTML = this.playing ? `${icon('close', 16)}<span>Pausar</span>` : `${icon('play', 16)}<span>Reproducir</span>`;
     if (state === YT_STATE.PLAYING) {
+      this.errorsInARow = 0;
       const title = this.player?.getVideoData?.().title;
       this.msg.textContent = title ? title : '';
     }
+    this.syncList();
     if (state === YT_STATE.ENDED && this.entries.length > 1) this.apply({ type: 'next' });
   }
 
   private onError(code: number): void {
     this.msg.textContent = playerErrorText(code);
-    // Salta al siguiente para que la música no se detenga.
+    // Salta al siguiente para que la música no se detenga (sin dar vueltas si todo falla).
     window.clearTimeout(this.skipTimer);
+    this.errorsInARow++;
+    if (this.errorsInARow >= this.items.length) {
+      this.msg.textContent = `${playerErrorText(code)} Ninguna canción se pudo reproducir; revisa los links o la conexión.`;
+      return;
+    }
     this.skipTimer = window.setTimeout(() => this.step(1), 2500);
   }
 
@@ -207,6 +275,15 @@ export class YouTubeMode {
   }
 
   private apply(cmd: PlayerCommand, fromGesture = false): void {
+    try {
+      this.run(cmd, fromGesture);
+    } catch (err) {
+      // Un fallo del reproductor no debe romper el bucle de gestos.
+      console.error(err);
+    }
+  }
+
+  private run(cmd: PlayerCommand, fromGesture: boolean): void {
     const p = this.player;
     switch (cmd.type) {
       case 'toggle':

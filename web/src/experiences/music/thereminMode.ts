@@ -6,7 +6,7 @@
 import type { TrackedHand } from '../../core/engine';
 import { Disposer, h, prefersReducedMotion } from '../../ui/dom';
 import { icon } from '../../ui/icons';
-import { palmCenter } from '../hold';
+import { palmCenter, token } from '../hold';
 import type { ExperienceContext } from '../types';
 import { clamp01, handOpenness, midiToFreq, N_NOTES, noteName, pickLeadHand, quantizeHeight, scaleMidi } from './scale';
 import { audioSupported, Theremin } from './synth';
@@ -43,12 +43,19 @@ export class ThereminMode {
   private noteEl!: HTMLElement;
   private lastT = 0;
   private emitAcc = 0;
+  /** Colores del tema leídos de las variables CSS (lila y morado). */
+  private colors: string[] = [];
+  private textColor = '';
+  private modColor = '';
 
   constructor(private readonly ctx: ExperienceContext) {}
 
   mount(host: HTMLElement): void {
     const { stage, engine } = this.ctx;
     this.reduced = prefersReducedMotion();
+    this.colors = [token('--accent', stage.el), token('--accent-3', stage.el), token('--accent-2', stage.el)];
+    this.textColor = token('--text', stage.el);
+    this.modColor = token('--accent-3', stage.el);
     this.canvas = stage.createLayer('music-layer');
     this.c = this.canvas.getContext('2d')!;
     this.d.add(() => this.canvas.remove());
@@ -196,27 +203,31 @@ export class ThereminMode {
       const ny = 0.92 - ((i + 0.5) / N_NOTES) * 0.84;
       const y = cover.oy + ny * cover.dh;
       const on = sounding && i === this.note;
-      c.strokeStyle = on ? 'rgba(255, 198, 109, 0.7)' : 'rgba(255, 220, 235, 0.08)';
+      c.globalAlpha = on ? 0.75 : 0.1;
+      c.strokeStyle = on ? this.colors[0]! : this.textColor;
       c.lineWidth = on ? 2 : 1;
       c.beginPath();
       c.moveTo(0, y);
       c.lineTo(W, y);
       c.stroke();
-      c.fillStyle = on ? 'rgba(255, 198, 109, 0.95)' : 'rgba(255, 220, 235, 0.35)';
+      c.globalAlpha = on ? 1 : 0.4;
+      c.fillStyle = on ? this.colors[0]! : this.textColor;
       c.fillText(noteName(scaleMidi(i)), W - 12, y - 4);
     }
+    c.globalAlpha = 1;
 
     // Onda del analizador, centrada en la altura de la nota.
-    const hue = 330 + (this.note / N_NOTES) * 60;
+    const hue = Math.max(0, this.note) % this.colors.length;
+    const noteColor = this.colors[hue]!;
     const cy = this.player?.y ?? H / 2;
     if (this.synth?.running) {
       if (this.wave.length !== this.synth.analyser.fftSize) this.wave = new Uint8Array(this.synth.analyser.fftSize);
       this.synth.analyser.getByteTimeDomainData(this.wave);
       c.save();
       c.lineWidth = 3;
-      c.strokeStyle = `hsla(${hue}, 100%, 72%, 0.9)`;
+      c.strokeStyle = noteColor;
       if (!this.reduced) {
-        c.shadowColor = `hsla(${hue}, 100%, 65%, 0.9)`;
+        c.shadowColor = noteColor;
         c.shadowBlur = 14;
       }
       c.beginPath();
@@ -250,7 +261,7 @@ export class ThereminMode {
         m.life -= dt * 0.8;
         if (m.life <= 0) continue;
         c.globalAlpha = m.life;
-        c.fillStyle = `hsl(${m.hue}, 100%, 75%)`;
+        c.fillStyle = this.colors[m.hue % this.colors.length]!;
         c.beginPath();
         c.arc(m.x, m.y, 1.5 + m.life * 3, 0, Math.PI * 2);
         c.fill();
@@ -261,21 +272,21 @@ export class ThereminMode {
 
     // Anillo en la mano que toca (tamaño = volumen) y punto en la que modula.
     if (this.player && sounding) {
-      c.strokeStyle = `hsla(${hue}, 100%, 75%, 0.9)`;
+      c.strokeStyle = noteColor;
       c.lineWidth = 3;
       c.beginPath();
       c.arc(this.player.x, this.player.y, 18 + this.level * 34, 0, Math.PI * 2);
       c.stroke();
     }
     if (this.modPos) {
-      c.strokeStyle = 'rgba(157, 140, 255, 0.85)';
+      c.strokeStyle = this.modColor;
       c.lineWidth = 2;
       c.setLineDash([4, 6]);
       c.beginPath();
       c.arc(this.modPos.x, this.modPos.y, 16 + this.space * 30, 0, Math.PI * 2);
       c.stroke();
       c.setLineDash([]);
-      c.fillStyle = 'rgba(157, 140, 255, 0.9)';
+      c.fillStyle = this.modColor;
       c.font = '12px Inter, sans-serif';
       c.textAlign = 'center';
       c.fillText(`brillo ${Math.round(this.tone * 100)}  eco ${Math.round(this.space * 100)}`, this.modPos.x, this.modPos.y + 64);
@@ -296,6 +307,6 @@ export class ThereminMode {
     m.vx = Math.cos(a) * v;
     m.vy = Math.sin(a) * v - 40;
     m.life = 0.7 + Math.random() * 0.4;
-    m.hue = hue + (Math.random() - 0.5) * 30;
+    m.hue = Math.random() < 0.6 ? hue : Math.floor(Math.random() * this.colors.length);
   }
 }

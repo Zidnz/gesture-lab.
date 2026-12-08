@@ -8,11 +8,11 @@ import { pickPhrase } from '../../personal/phrases';
 import { Disposer, h, prefersReducedMotion } from '../../ui/dom';
 import { icon } from '../../ui/icons';
 import { toast } from '../../ui/toast';
-import { palmCenter } from '../hold';
+import { palmCenter, token } from '../hold';
 import type { Experience, ExperienceContext } from '../types';
 import { RAIN_META } from './meta';
 import { basketWidth, RainWorld, WEATHER_NAMES, type Basket, type Drop } from './rainWorld';
-import { capsuleSprite, HEART_COLORS, heartSprite, PETAL_COLORS, petalSprite, type Sprite } from './sprites';
+import { capsuleSprite, heartSprite, petalSprite, type RainPalette, type Sprite } from './sprites';
 import './rain.css';
 
 interface Spark {
@@ -45,6 +45,7 @@ export class RainExperience implements Experience {
   private sprites!: { petals: Sprite[]; hearts: Sprite[]; capsule: Sprite };
   private sparks: Spark[] = [];
   private lastPhrase = '';
+  private pal!: RainPalette;
 
   /** Canasta de la mano: slot que la sostiene y última vez que estuvo abierta. */
   private basketSlot = -1;
@@ -77,7 +78,11 @@ export class RainExperience implements Experience {
       { reduced: this.reduced, ambientRate: this.reduced ? 3 : 7, capacity: this.reduced ? 32 : 64 },
       () => (this.lastPhrase = pickPhrase(phrases, this.lastPhrase)),
     );
-    this.sprites = { petals: PETAL_COLORS.map(petalSprite), hearts: HEART_COLORS.map(heartSprite), capsule: capsuleSprite() };
+    // Colores del tema (lila y morado): se leen de las variables CSS para seguir al sistema de diseño.
+    const pal: RainPalette = { accent: token('--accent', stage.el), accent2: token('--accent-2', stage.el), accent3: token('--accent-3', stage.el), text: token('--text', stage.el) };
+    this.pal = pal;
+    const tones = [pal.accent, pal.accent3, pal.accent2, pal.text];
+    this.sprites = { petals: tones.map(petalSprite), hearts: tones.map(heartSprite), capsule: capsuleSprite(pal) };
 
     this.canvas = stage.createLayer('rain-layer');
     this.c = this.canvas.getContext('2d')!;
@@ -246,14 +251,14 @@ export class RainExperience implements Experience {
       this.updateCounters();
       return;
     }
-    this.spray(at.x, at.y - 20, 34, '#ffc66d');
+    this.spray(at.x, at.y - 20, 34, this.pal.accent2);
     for (const p of phrases) this.read(p);
     this.updateCounters();
   }
 
   private burst(d: Drop): void {
     const phrase = d.phrase;
-    this.spray(d.x, d.y, 40, '#ff7aa8');
+    this.spray(d.x, d.y, 40, this.pal.accent);
     this.world.release(d);
     this.caughtTotal++;
     this.read(phrase);
@@ -305,7 +310,7 @@ export class RainExperience implements Experience {
       s.vx = Math.cos(a) * v;
       s.vy = Math.sin(a) * v - 60;
       s.life = 0.6 + Math.random() * 0.5;
-      s.color = Math.random() < 0.5 ? color : '#fff3e0';
+      s.color = Math.random() < 0.5 ? color : this.pal.text;
     }
   }
 
@@ -342,8 +347,8 @@ export class RainExperience implements Experience {
         const tx = d.x - (d.vx / sp) * len;
         const ty = d.y - (d.vy / sp) * len;
         const g = c.createLinearGradient(tx, ty, d.x, d.y);
-        g.addColorStop(0, 'rgba(255,255,255,0)');
-        g.addColorStop(1, 'rgba(255,243,224,0.95)');
+        g.addColorStop(0, 'transparent');
+        g.addColorStop(1, this.pal.text);
         c.strokeStyle = g;
         c.lineWidth = d.size * 0.6;
         c.lineCap = 'round';
@@ -351,7 +356,7 @@ export class RainExperience implements Experience {
         c.moveTo(tx, ty);
         c.lineTo(d.x, d.y);
         c.stroke();
-        c.fillStyle = '#fff';
+        c.fillStyle = this.pal.text;
         c.beginPath();
         c.arc(d.x, d.y, d.size * 0.5, 0, Math.PI * 2);
         c.fill();
@@ -408,19 +413,22 @@ export class RainExperience implements Experience {
     const glow = this.reduced ? 0.6 : 0.55 + 0.15 * Math.sin(t * 4);
     c.save();
     const g = c.createRadialGradient(b.x, b.y, 0, b.x, b.y, half * 1.1);
-    g.addColorStop(0, `rgba(255, 198, 109, ${0.16 * glow})`);
-    g.addColorStop(1, 'rgba(255, 198, 109, 0)');
+    g.addColorStop(0, this.pal.accent3);
+    g.addColorStop(1, 'transparent');
     c.fillStyle = g;
+    c.globalAlpha = 0.22 * glow;
     c.beginPath();
     c.arc(b.x, b.y, half * 1.1, 0, Math.PI * 2);
     c.fill();
     c.lineCap = 'round';
-    c.strokeStyle = `rgba(255, 122, 168, ${0.5 + 0.4 * glow})`;
+    c.globalAlpha = 0.5 + 0.4 * glow;
+    c.strokeStyle = this.pal.accent;
     c.lineWidth = 4;
     c.beginPath();
     c.ellipse(b.x, b.y - 6, half, half * 0.42, 0, 0.1, Math.PI - 0.1);
     c.stroke();
-    c.strokeStyle = 'rgba(255, 243, 224, 0.7)';
+    c.globalAlpha = 0.7;
+    c.strokeStyle = this.pal.text;
     c.lineWidth = 1.5;
     c.beginPath();
     c.ellipse(b.x, b.y - 6, half * 0.92, half * 0.34, 0, 0.2, Math.PI - 0.2);

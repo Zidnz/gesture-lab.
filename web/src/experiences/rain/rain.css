@@ -138,7 +138,7 @@
   padding: var(--space-6);
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(closest-side, rgba(20, 13, 28, 0.55), rgba(20, 13, 28, 0));
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bg) 60%, transparent), transparent);
   transition: opacity var(--dur-slow) var(--ease-out);
 }
 .hud > .rain-reveal {
@@ -161,7 +161,7 @@
   line-height: 1.15;
   color: var(--text);
   text-shadow:
-    0 0 24px rgba(255, 122, 168, 0.65),
+    0 0 24px color-mix(in srgb, var(--accent) 70%, transparent),
     0 2px 18px rgba(0, 0, 0, 0.6);
 }
 .rain-reveal.is-on .rain-reveal-text {

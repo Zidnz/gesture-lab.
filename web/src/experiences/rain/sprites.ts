@@ -1,7 +1,12 @@
 /** Sprites pre-renderizados para la lluvia: se dibujan una vez y luego solo se copian. */
 
-export const PETAL_COLORS = ['#ff9fc0', '#ff7aa8', '#ffc0d6', '#ffd7a8'];
-export const HEART_COLORS = ['#ff7aa8', '#ff5d8f', '#ffc66d', '#c9a8ff'];
+/** Colores del tema (variables CSS de design/tokens.css), leídos al montar. */
+export interface RainPalette {
+  accent: string;
+  accent2: string;
+  accent3: string;
+  text: string;
+}
 
 export interface Sprite {
   canvas: HTMLCanvasElement;
@@ -68,31 +73,33 @@ export function heartSprite(color: string): Sprite {
 }
 
 /** Cápsula de luz: halo radial cálido con un núcleo en forma de píldora. */
-export function capsuleSprite(): Sprite {
+export function capsuleSprite(pal: RainPalette): Sprite {
   return make(92, 26, (c, s) => {
     const halo = c.createRadialGradient(0, 0, 0, 0, 0, s * 0.75);
-    halo.addColorStop(0, 'rgba(255, 214, 150, 0.55)');
-    halo.addColorStop(0.45, 'rgba(255, 122, 168, 0.22)');
-    halo.addColorStop(1, 'rgba(255, 122, 168, 0)');
+    halo.addColorStop(0, pal.accent2);
+    halo.addColorStop(0.45, pal.accent3);
+    halo.addColorStop(1, 'transparent');
     c.fillStyle = halo;
+    c.globalAlpha = 0.45;
     c.beginPath();
     c.arc(0, 0, s * 0.75, 0, Math.PI * 2);
     c.fill();
+    c.globalAlpha = 1;
     const w = s * 0.62;
     const hh = s * 0.3;
     const body = c.createLinearGradient(0, -hh, 0, hh);
-    body.addColorStop(0, 'rgba(255, 250, 240, 0.98)');
-    body.addColorStop(0.55, 'rgba(255, 198, 109, 0.95)');
-    body.addColorStop(1, 'rgba(255, 122, 168, 0.95)');
+    body.addColorStop(0, pal.text);
+    body.addColorStop(0.55, pal.accent2);
+    body.addColorStop(1, pal.accent);
     c.fillStyle = body;
     c.beginPath();
     c.roundRect(-w / 2, -hh / 2, w, hh, hh / 2);
     c.fill();
-    c.strokeStyle = 'rgba(255,255,255,0.8)';
+    c.strokeStyle = pal.text;
     c.lineWidth = 1.5;
     c.stroke();
     // Pequeño corazón dentro, como sello.
-    c.fillStyle = 'rgba(140, 30, 80, 0.75)';
+    c.fillStyle = pal.accent3;
     c.save();
     c.translate(0, 1);
     heartPath(c, hh * 0.62);

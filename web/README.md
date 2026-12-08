@@ -2,6 +2,8 @@
 
 Reconocimiento de gestos de mano en el navegador, con la cámara y sin servidores. Es el frente web de [gesture-lab](../README.md) y, al mismo tiempo, un regalo: cuatro experiencias que se usan con las manos y un laboratorio técnico para el portafolio.
 
+Demo en vivo: https://zidnz.github.io/gesture-lab./ (agrega `?replay=auto` para verla con manos simuladas, sin cámara).
+
 | | |
 |---|---|
 | ![Dibujar en el aire](docs/dibujar.jpg) | ![Portal de recuerdos](docs/portal.jpg) |

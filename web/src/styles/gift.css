@@ -113,12 +113,31 @@
 }
 
 @media (max-width: 640px) {
+  .topbar {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
   .topbar-title {
     font-size: var(--text-md);
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
+  .topbar > .btn span,
   .gesture-badge-text {
     display: none;
   }
+  .topbar > .btn {
+    padding: 0 var(--space-3);
+  }
+  .chip-sim {
+    padding: 4px 6px;
+    font-size: 10px;
+  }
+}
+.gesture-badge-icon.is-idle {
+  opacity: 0.35;
 }
 
 /* Dibujar */
@@ -373,6 +392,7 @@
 }
 .guide-item {
   display: grid;
+  align-content: start;
   justify-items: center;
   gap: var(--space-1);
   padding: var(--space-4);

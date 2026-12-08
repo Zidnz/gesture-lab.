@@ -48,13 +48,18 @@ Rama `agent/web`. Este archivo se actualiza en cada hito.
   - Comprobación del camino real con la cámara falsa de Chrome (`scripts/camera_check.py`): carga el wasm del mismo origen, descarga el `.task`, delegado GPU, bucle sin errores de consola. Captura `m5-camara-falsa-lab.png`. Sin manos reales: no verifica precisión.
   - Capturas: `m6-lab.png`, `m6-lab-ayuda.png`.
 
-## En curso
+- **M7 — Publicación, pruebas y pulido**
+  - Workflow `.github/workflows/pages.yml`: lint + pruebas + build de `web/` y despliegue a Pages en push a `main` (o manual). Omar debe elegir "GitHub Actions" como fuente en Settings > Pages.
+  - `scripts/smoke.py --mobile`: abre cada ruta en simulación (escritorio 1440x900 y celular 390x844), falla si hay errores de consola o si la simulación pide el modelo de MediaPipe, y guarda capturas. Resultado: 22/22 sin errores.
+  - README en español con instrucciones, recuerdos, publicación, arquitectura, decisiones y limitaciones. Capturas para el README en `web/docs/`.
+  - Pulido: barra superior compacta en celular, icono de pellizco en vista de tres cuartos, alineación de la guía de gestos.
+  - Capturas: `m7-*.png` (todas las rutas, escritorio y celular), `m7-movil-collage.png`, `m7-guia.png`.
 
-- M7 Pages, README, pruebas de humo completas, pulido visual.
+## Siguientes (fuera del alcance de hoy)
 
-## Siguientes
-
-- M3 Hub + mensaje secreto + contenido personal. M4 Portal. M5 Corazón 3D. M6 Lab completo. M7 Pages, pruebas de humo, README, pulido.
+- Probar con cámara real y ajustar umbrales del RuleClassifier con datos reales (o usar el modelo de `ml/` cuando exista `model.json`).
+- Prueba automatizada del ModelClassifier contra `contracts/fixtures/model_cases.json` cuando `ml/` lo publique.
+- Modo de cámara trasera en celular con interfaz para cambiarla (hoy solo desde el laboratorio).
 
 ## Decisiones técnicas
 

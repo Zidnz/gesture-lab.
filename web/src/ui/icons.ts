@@ -23,7 +23,9 @@ export function handIcon(label: GestureLabel, size = 64, title?: string): string
   if (hit) return hit;
   const g = gesturePose(label === 'none' ? 'open_palm' : label);
   // Para el icono se exagera un poco la vista: menos giro en profundidad, para que sea legible.
-  const pts = rotateHand(solveHand(g.pose), g.roll, g.yaw * 0.35, 0);
+  // El pellizco se ve de tres cuartos para que se lea el aro entre pulgar e índice.
+  const yaw = label === 'pinch' ? 55 : g.yaw * 0.35;
+  const pts = rotateHand(solveHand(g.pose), label === 'pinch' ? 0 : g.roll, yaw, 0);
   // Orden de pintado: dedos de atrás (z mayor) primero.
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
@@ -32,7 +34,7 @@ export function handIcon(label: GestureLabel, size = 64, title?: string): string
   const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
   const tx = (x: number) => ((x - cx) / span + 0.5) * 100;
   const ty = (y: number) => ((y - cy) / span + 0.5) * 100;
-  const sw = 100 / span * 0.17;
+  const sw = (100 / span) * 0.21;
   const palm = [0, 1, 5, 9, 13, 17].map((i) => `${tx(pts[i]![0]).toFixed(1)},${ty(pts[i]![1]).toFixed(1)}`).join(' ');
   const chains = FINGER_CHAINS.map((c) => ({ z: Math.min(...c.map((i) => pts[i]![2])), d: c.map((i, k) => `${k ? 'L' : 'M'}${tx(pts[i]![0]).toFixed(1)} ${ty(pts[i]![1]).toFixed(1)}`).join(' ') }))
     .sort((a, b) => b.z - a.z);

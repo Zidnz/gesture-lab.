@@ -50,7 +50,7 @@ export function mountExperience(root: HTMLElement, exp: Experience, deps: ShellD
   const topbar = h(
     'header',
     { class: 'topbar' },
-    h('a', { class: 'btn btn-ghost btn-sm', href: '#/', html: `${icon('back', 18)}<span>Inicio</span>` }),
+    h('a', { class: 'btn btn-ghost btn-sm', href: '#/', 'aria-label': 'Volver al inicio', html: `${icon('back', 18)}<span>Inicio</span>` }),
     h('h1', { class: 'topbar-title' }, exp.title),
     h('div', { class: 'topbar-right' }, deps.replay ? h('span', { class: 'chip chip-sim' }, 'Simulación') : null, badge.el, legendBtn),
   );

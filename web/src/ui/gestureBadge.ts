@@ -15,11 +15,12 @@ export function gestureBadge(engine: GestureEngine): { el: HTMLElement; dispose:
     if (next === shown) return;
     shown = next;
     el.classList.toggle('is-active', next !== 'nohand' && next !== 'none');
+    iconEl.classList.toggle('is-idle', next === 'nohand' || next === 'none');
     if (next === 'nohand') {
-      iconEl.innerHTML = '';
+      iconEl.innerHTML = handIcon('open_palm', 26);
       text.textContent = 'Buscando tu mano';
     } else {
-      iconEl.innerHTML = next === 'none' ? '' : handIcon(next, 26);
+      iconEl.innerHTML = handIcon(next === 'none' ? 'open_palm' : next, 26);
       text.textContent = next === 'none' ? 'Mano detectada' : GESTURE_NAMES[next];
     }
   });

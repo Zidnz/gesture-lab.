@@ -247,3 +247,41 @@ def validate_model_dict(model: dict) -> None:
         raise ValueError("la última capa no coincide con el número de etiquetas")
     if model["layers"][-1]["activation"] != "softmax":
         raise ValueError("la última capa debe ser softmax")
+
+
+def operating_point(proba: np.ndarray, y: np.ndarray, threshold: float) -> dict:
+    """Tasas por cuadro en un umbral, separadas por si el cuadro es gesto o "none".
+
+    c: gestos reconocidos con la etiqueta correcta; w: gestos convertidos en OTRO gesto;
+    f: cuadros "none" que disparan un gesto. Con ellas se puede recalcular la precisión de
+    acciones para cualquier prevalencia de "none" (ver precision_at_prevalence).
+    """
+    labels = np.array(LABELS)
+    out = np.where(proba.max(axis=1) >= threshold, labels[proba.argmax(axis=1)], NONE)
+    g = y != NONE
+    act = out != NONE
+    return {
+        "c": float((out[g] == y[g]).mean()),
+        "w": float((act[g] & (out[g] != y[g])).mean()),
+        "f": float(act[~g].mean()),
+        "prevalencia_none": float((~g).mean()),
+    }
+
+
+def precision_at_prevalence(op: dict, prevalence_none: float) -> float:
+    """Precisión de acciones esperada si la fracción de cuadros "none" fuera ``prevalence_none``."""
+    pg = 1.0 - prevalence_none
+    tp = pg * op["c"]
+    return float(tp / (tp + pg * op["w"] + prevalence_none * op["f"]))
+
+
+def cross_fitted_temperature(logits: np.ndarray, y: np.ndarray, fold: np.ndarray) -> tuple[np.ndarray, list]:
+    """Probabilidades calibradas donde la T de cada pliegue se ajusta con los OTROS pliegues."""
+    proba = np.zeros_like(logits)
+    temps = []
+    for k in np.unique(fold):
+        tr, te = fold != k, fold == k
+        T = fit_temperature(logits[tr], y[tr])
+        temps.append(T)
+        proba[te] = softmax(logits[te] / T)
+    return proba, temps

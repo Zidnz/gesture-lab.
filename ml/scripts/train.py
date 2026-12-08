@@ -31,8 +31,8 @@ from sklearn.metrics import f1_score  # noqa: E402
 from gesturelab.dataset import SYNTHETIC_NOTICE, load_dataset  # noqa: E402
 from gesturelab.labels import LABELS  # noqa: E402
 from gesturelab.modeling import (  # noqa: E402
-    MLP_HIDDEN, choose_threshold, cross_validate, expected_calibration_error, fit_temperature, fold_scores,
-    make_model, threshold_curve,
+    MLP_HIDDEN, choose_threshold, cross_fitted_temperature, cross_validate, expected_calibration_error,
+    fit_temperature, fold_scores, make_model, operating_point, precision_at_prevalence, threshold_curve,
 )
 from gesturelab.classifiers import softmax  # noqa: E402
 
@@ -70,12 +70,24 @@ def main(argv=None) -> int:
     curve = threshold_curve(proba_cal, y)
     thr, why = choose_threshold(curve, a.min_precision)
     at = curve.loc[(curve["umbral"] - thr).abs().idxmin()]
+    proba_cf, _ = cross_fitted_temperature(oof.logits, y, oof.fold)
+    ece_cf = expected_calibration_error(proba_cf, y)
+    op = operating_point(proba_cal, y, thr)
+    fold_prec = []
+    for k in np.unique(oof.fold):
+        m = oof.fold == k
+        c = threshold_curve(proba_cal[m], y[m], thresholds=[thr])
+        fold_prec.append(float(c["precision_acciones"].iloc[0]))
+    prev = {f"{p:.3f}" if p == op["prevalencia_none"] else f"{p:.2f}": round(precision_at_prevalence(op, p), 4)
+            for p in (op["prevalencia_none"], 0.5, 0.8)}
     print(f"Validación ({splits} pliegues por {a.group}): macro-F1 {per_fold.mean():.3f} +/- {per_fold.std():.3f}"
           f" ({time.perf_counter() - t0:.0f} s)")
     print(f"Temperatura: {T:.3f} | ECE {expected_calibration_error(oof.proba, y):.4f} -> "
-          f"{expected_calibration_error(proba_cal, y):.4f}")
+          f"{expected_calibration_error(proba_cal, y):.4f} (misma T y datos; con ajuste cruzado: {ece_cf:.4f})")
     print(f"Umbral: {thr:.2f} ({why}); precisión de acciones {at['precision_acciones']:.4f}, "
           f"cobertura {at['cobertura']:.4f}, falsas en none {at['falsas_en_none']:.4f}")
+    print(f"  Por cuadro, antes del suavizado. Precisión por pliegue: {min(fold_prec):.3f} a {max(fold_prec):.3f}")
+    print(f"  Precisión esperada según la prevalencia de none: {prev}")
 
     model = make_model("mlp", a.seed)
     model.fit(X, y)
@@ -87,6 +99,11 @@ def main(argv=None) -> int:
                             zip(LABELS, f1_score(y, raw_pred, labels=LABELS, average=None))},
         "ece_before": round(expected_calibration_error(oof.proba, y), 4),
         "ece_after": round(expected_calibration_error(proba_cal, y), 4),
+        "ece_after_note": "ece_after usa la misma T y los mismos datos con que se ajustó; ece_after_crossfit no",
+        "ece_after_crossfit": round(ece_cf, 4),
+        "at_threshold_note": "tasas por cuadro, antes del suavizado temporal, con la prevalencia de none del dataset",
+        "precision_acciones_por_pliegue": [round(v, 4) for v in fold_prec],
+        "precision_acciones_si_prevalencia_none": prev,
         "threshold_rule": why,
         "at_threshold": {k: round(float(at[k]), 4) for k in ("precision_acciones", "cobertura", "falsas_en_none",
                                                              "macro_f1")},

@@ -14,10 +14,23 @@ import numpy as np
 
 from .labels import ML_DIR
 
+# Versión fija (no "latest"): si Google publica otro modelo, los landmarks cambian y el
+# dataset capturado dejaría de ser comparable. El SHA-256 se verifica al descargar y al cargar.
 MODEL_URL = (
-    "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task"
+    "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
 )
+MODEL_SHA256 = "fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1"
 MODEL_NAME = "hand_landmarker.task"
+
+
+def sha256_file(path: str | Path) -> str:
+    import hashlib
+
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def model_dir() -> Path:
@@ -26,13 +39,20 @@ def model_dir() -> Path:
 
 def ensure_model(path: str | Path | None = None) -> Path:
     """Devuelve la ruta del modelo, descargándolo si no existe."""
+    custom = path is not None
     path = Path(path) if path else model_dir() / MODEL_NAME
-    if path.exists() and path.stat().st_size > 1_000_000:
-        return path
+    if path.exists():
+        if custom or sha256_file(path) == MODEL_SHA256:
+            return path
+        print(f"El modelo en caché no coincide con el SHA-256 esperado; se descarga de nuevo: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".part")
     print(f"Descargando modelo de manos de MediaPipe a {path} ...")
     urllib.request.urlretrieve(MODEL_URL, tmp)
+    digest = sha256_file(tmp)
+    if digest != MODEL_SHA256:
+        tmp.unlink(missing_ok=True)
+        raise RuntimeError(f"SHA-256 inesperado del modelo descargado ({digest}); no se usará.")
     tmp.replace(path)
     return path
 

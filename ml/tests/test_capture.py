@@ -4,6 +4,8 @@ import pandas as pd
 
 from gesturelab.capture import CaptureConfig, CaptureSession
 from gesturelab.dataset import read_raw
+from pathlib import Path
+
 from gesturelab.mp import HandObservation
 
 
@@ -58,3 +60,19 @@ def test_undo_and_select_locked_while_capturing(tmp_path):
     assert s.counts["open_palm"] == 3 and s.label == "open_palm"
     s.undo()
     assert s.counts["open_palm"] == 0 and not out.exists()
+
+
+def test_model_download_is_pinned_and_verifies_sha256(tmp_path, monkeypatch):
+    import pytest
+
+    from gesturelab import mp
+
+    def fake_download(url, dest):
+        assert "/latest/" not in url  # versión fija del modelo
+        Path(dest).write_bytes(b"no es el modelo")
+
+    monkeypatch.setattr(mp.urllib.request, "urlretrieve", fake_download)
+    monkeypatch.setenv("GESTURELAB_MODEL_DIR", str(tmp_path))
+    with pytest.raises(RuntimeError, match="SHA-256"):
+        mp.ensure_model()
+    assert list(tmp_path.iterdir()) == []  # no queda un modelo corrupto en caché

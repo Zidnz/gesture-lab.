@@ -164,7 +164,7 @@ export class CustomPanel {
       for (let i = 0; i < 3; i++) {
         c.save();
         c.translate(9 + i * 15, 12 + (i % 2 ? -3 : 3));
-        drawStamp(c, b, 12, b === 'tulip' ? '#ff9fd0' : b === 'star' ? '#ffd27f' : b === 'heart' ? '#ff6fae' : col);
+        drawStamp(c, b, b === 'penguin' ? 17 : 12, b === 'tulip' ? '#ff9fd0' : b === 'star' ? '#ffd27f' : b === 'heart' ? '#ff6fae' : col);
         c.restore();
       }
       return cv;
@@ -261,7 +261,12 @@ export const CUSTOM_CSS = `
 .dc-foot .btn { flex: 1; justify-content: center; }
 .draw-custom button:focus-visible, .dc-hue:focus-visible, .dc-range:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 .draw-bg { pointer-events: none; }
+/* Deja espacio al pingüino acompañante de la esquina. */
+.draw-actions { right: calc(var(--space-4) + 64px); flex-wrap: wrap; justify-content: flex-end; }
 @media (max-width: 720px) {
+  .draw-actions { left: var(--space-3); right: 68px; }
+  .draw-actions .btn span { display: none; }
+  .draw-actions .btn { min-width: 44px; min-height: 44px; justify-content: center; }
   .draw-custom { top: auto; left: var(--space-3); right: var(--space-3); width: auto; bottom: calc(max(var(--space-3), env(safe-area-inset-bottom)) + 52px); max-height: 58vh; transform: translateY(16px); }
   .dc-grid { grid-template-columns: repeat(4, 1fr); }
 }

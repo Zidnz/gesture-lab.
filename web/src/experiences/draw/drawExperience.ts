@@ -127,9 +127,9 @@ export class DrawExperience implements Experience {
       this.swatches.push({ el, kind: 'width', value: w });
       return el;
     });
-    const saveBtn = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', html: `${icon('download', 16)}<span>Guardar PNG</span>` });
+    const saveBtn = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-label': 'Guardar PNG', html: `${icon('download', 16)}<span>Guardar PNG</span>` });
     saveBtn.addEventListener('click', () => void this.savePng());
-    const clearBtn = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', html: `${icon('trash', 16)}<span>Borrar</span>` });
+    const clearBtn = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-label': 'Borrar todo', html: `${icon('trash', 16)}<span>Borrar</span>` });
     clearBtn.addEventListener('click', () => this.eraseAll());
     this.palette = h('div', { class: 'draw-palette glass', role: 'toolbar', 'aria-label': 'Paleta' }, h('div', { class: 'swatch-group' }, ...colorBtns), h('span', { class: 'palette-sep', 'aria-hidden': 'true' }), h('div', { class: 'swatch-group' }, ...widthBtns));
     // Panel de personalización (botón, señal de paz sostenida o pellizco sobre el botón).
@@ -142,7 +142,7 @@ export class DrawExperience implements Experience {
       close: () => this.setPanel(false),
     });
     this.panel.setOpen(false);
-    this.customBtn = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-expanded': 'false', html: `${icon('brush', 16)}<span>Personalizar</span>` });
+    this.customBtn = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-expanded': 'false', 'aria-label': 'Personalizar', html: `${icon('brush', 16)}<span>Personalizar</span>` });
     this.customBtn.addEventListener('click', () => this.setPanel(!this.panel.isOpen));
     const undoBtn = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-label': 'Deshacer último trazo', html: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Deshacer</span>' });
     undoBtn.addEventListener('click', () => this.undo());
@@ -200,7 +200,7 @@ export class DrawExperience implements Experience {
     this.erase = new HoldDetector('open_palm', 1000, () => this.mode === 'draw' && this.eraseAll());
     this.save = new HoldDetector('thumbs_up', 1200, () => this.mode === 'draw' && void this.savePng());
     this.togglePanel = new HoldDetector('peace', 900, () => this.mode === 'draw' && this.setPanel(!this.panel.isOpen));
-    this.undoHold = new HoldDetector('fist', 900, () => this.mode === 'draw' && this.undo());
+    this.undoHold = new HoldDetector('fist', 1600, () => this.mode === 'draw' && this.undo());
     this.d.add(this.erase.bind(engine));
     this.d.add(this.save.bind(engine));
     this.d.add(this.togglePanel.bind(engine));
@@ -612,10 +612,11 @@ export class DrawExperience implements Experience {
         }
       }
     }
-    for (const det of this.mode === 'draw' ? [this.erase, this.save] : []) {
+    for (const det of this.mode === 'draw' ? [this.erase, this.save, this.togglePanel, this.undoHold] : []) {
       if (det.hand && det.progress > 0) {
         const [x, y] = this.ctx.stage.toPx(...palmCenter(det.hand));
-        drawHoldRing(c, x, y, 46, det.progress, det === this.erase ? token('--danger') : token('--success'));
+        const col = det === this.erase ? token('--danger') : det === this.save ? token('--success') : det === this.undoHold ? token('--accent-2') : token('--accent');
+        drawHoldRing(c, x, y, 46, det.progress, col);
       }
     }
 

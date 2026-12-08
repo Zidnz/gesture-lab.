@@ -15,9 +15,16 @@ Rama `agent/web`. Este archivo se actualiza en cada hito.
   - Laboratorio inicial (`#/lab`): landmarks, etiqueta, probabilidades, fps.
   - Capturas: `/home/claude/screens/web/m1-lab.png`, `m1-lab-ayuda.png`, `m1-inicio.png`.
 
+- **M2 — Dibujar en el aire** (`#/dibujar`)
+  - Índice extendido dibuja; trazo suavizado (One Euro + curvas por puntos medios) con halo de neón y núcleo claro.
+  - Paleta flotante: pellizco sobre un color o grosor lo elige (también arrastrando); pellizco breve fuera de la paleta pasa al siguiente color.
+  - Mano abierta sostenida 1 s borra con animación (desenfoque + chispas); pulgar arriba sostenido 1.2 s guarda PNG (video en espejo + trazos). También hay botones y dibujo con mouse/dedo como respaldo.
+  - Anillo de progreso para gestos sostenidos. Se recortan los últimos cuadros de cada trazo para no dejar "colas" al cambiar de gesto.
+  - Captura: `/home/claude/screens/web/m2-dibujar.png`.
+
 ## En curso
 
-- M2 — Dibujar en el aire.
+- M3 — Hub, mensaje secreto y contenido personal.
 
 ## Siguientes
 

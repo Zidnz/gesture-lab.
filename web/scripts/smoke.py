@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import os
 import shutil
+import signal
 import socket
 import subprocess
 import sys
@@ -25,7 +26,7 @@ WEB = Path(__file__).resolve().parent.parent
 # ruta, escenario, espera (ms), nombre de captura
 DEFAULT_SHOTS = [
     ("inicio", "auto", 1500, "inicio"),
-    ("dibujar", "auto", 9000, "dibujar"),
+    ("dibujar", "auto", 14200, "dibujar"),
     ("portal", "auto", 4200, "portal"),
     ("corazon", "auto", 3000, "corazon"),
     ("secreto", "auto", 3400, "secreto-progreso"),
@@ -58,14 +59,15 @@ def main() -> int:
         return 2
     port = free_port()
     server = subprocess.Popen(
-        ["npx", "vite", "preview", "--port", str(port), "--strictPort", "--host", "127.0.0.1"],
+        [str(WEB / "node_modules" / ".bin" / "vite"), "preview", "--port", str(port), "--strictPort", "--host", "127.0.0.1"],
         cwd=WEB,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        start_new_session=True,
     )
     failures: list[str] = []
     try:
-        for _ in range(100):
+        for _ in range(300):
             try:
                 socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
                 break
@@ -106,7 +108,10 @@ def main() -> int:
                     ctx.close()
             browser.close()
     finally:
-        server.terminate()
+        try:
+            os.killpg(server.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
         server.wait(timeout=10)
     if failures:
         print("\nFallas:")

@@ -120,3 +120,95 @@
     display: none;
   }
 }
+
+/* Dibujar */
+.draw-surface {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+.draw-strokes {
+  transition:
+    opacity 600ms var(--ease-out),
+    filter 600ms var(--ease-out),
+    transform 600ms var(--ease-out);
+}
+.draw-strokes.is-erasing {
+  opacity: 0;
+  filter: blur(6px);
+  transform: scale(1.03);
+}
+.draw-palette {
+  position: absolute;
+  top: calc(max(var(--space-3), env(safe-area-inset-top)) + 56px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+}
+.swatch-group {
+  display: flex;
+  gap: var(--space-2);
+}
+.palette-sep {
+  width: 1px;
+  height: 28px;
+  background: var(--border);
+}
+.swatch {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  background: var(--swatch);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--swatch) 60%, transparent);
+  cursor: pointer;
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    border-color var(--dur-fast) var(--ease-out);
+}
+.swatch-width {
+  background: transparent;
+  box-shadow: none;
+  border-color: var(--border);
+}
+.swatch-width::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--dot);
+  height: var(--dot);
+  border-radius: 50%;
+  background: var(--text);
+}
+.swatch[aria-pressed='true'] {
+  border-color: var(--text);
+  transform: scale(1.12);
+}
+.swatch.is-hover {
+  transform: scale(1.25);
+  border-color: var(--accent-2);
+}
+.draw-actions {
+  position: absolute;
+  right: var(--space-4);
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  display: flex;
+  gap: var(--space-2);
+}
+@media (max-width: 640px) {
+  .swatch {
+    width: 30px;
+    height: 30px;
+  }
+  .draw-palette {
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+}

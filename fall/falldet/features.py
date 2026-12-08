@@ -7,7 +7,9 @@ Convenciones:
   cámara, las distancias se expresan en "largos de torso" (distancia entre el
   punto medio de los hombros y el de las caderas). La referencia de escala es
   el máximo largo de torso visto en los últimos `scale_horizon` segundos (el
-  torso de pie es el más largo; acostado y visto de frente se acorta).
+  torso de pie es el más largo; acostado y visto de frente se acorta). Se usan
+  10 s: con 3 s, a una persona que lleva más de 3 s acostada se le encogía la
+  referencia y cualquier movimiento pequeño parecía enorme.
 - Todo es CAUSAL: cada valor solo usa el pasado. Así lo que se entrena con
   video grabado es lo mismo que corre en vivo en la demo.
 """
@@ -49,7 +51,7 @@ def _causal_smooth(x: np.ndarray, k: int) -> np.ndarray:
 
 
 def frame_signals(t: np.ndarray, kp: np.ndarray, image_aspect: float = 4 / 3,
-                  smooth: int = 3, scale_horizon: float = 3.0) -> pd.DataFrame:
+                  smooth: int = 3, scale_horizon: float = 10.0) -> pd.DataFrame:
     """Convierte keypoints (T, 33, 4) en señales por cuadro.
 
     image_aspect = ancho/alto de la imagen original; corrige x para que los

@@ -12,8 +12,8 @@
   | detector | caídas detectadas | falsas alarmas (4.6 min de ADL) | latencia mediana |
   |---|---|---|---|
   | umbrales | 27/30 | 12 | 0.10 s |
-  | random forest | 27/30 | 2 | -0.07 s |
-  | gradient boosting | 26/30 | 5 | -0.17 s |
+  | random forest | 27/30 | 2 | -0.10 s |
+  | gradient boosting | 27/30 | 3 | -0.17 s |
 
 ## En curso
 - M4: notebooks ejecutados.
@@ -32,3 +32,4 @@
 - **Etiquetas de ventana**: positiva si termina entre 0.2 s antes y 1.0 s después del impacto (primer cuadro "acostado" de las etiquetas oficiales); negativa en ADL y antes del inicio de la caída; el resto (durante la caída o acostado mucho después) no se usa para entrenar.
 - **Política de umbral**: el umbral más alto que logra recall >= 90 % en los folds internos. Perder una caída es peor que una falsa alarma, pero entre umbrales que cumplen el recall se toma el que menos alarmas da.
 - **Validación anidada**: elegir el umbral mirando las secuencias de prueba inflaría el resultado; por eso el umbral de cada fold externo sale de sus folds internos.
+- **Horizonte de escala 3 s -> 10 s (cambio posterior a M3)**: al graficar en el notebook 01 se vio que, con 3 s, la referencia de escala se encogía cuando la persona llevaba >3 s acostada e inflaba las medidas. Se corrigió por esa razón (no por las métricas) y se re-ejecutó todo; la tabla de arriba ya es la nueva. Antes: GB 26/30 con 5 FA, RF 27/30 con 2 FA.

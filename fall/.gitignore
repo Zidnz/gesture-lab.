@@ -1,0 +1,6 @@
+# Derivados del UR Fall Detection Dataset (CC BY-NC-SA 4.0): se regeneran con los scripts
+data/processed/*
+!data/processed/.gitkeep
+# Modelos entrenados y modelos de MediaPipe: se regeneran / descargan
+models/*
+!models/.gitkeep

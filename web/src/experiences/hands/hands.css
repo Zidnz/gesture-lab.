@@ -1,7 +1,7 @@
 /* Corazón con las manos: combo al encadenar corazones y pingüino que celebra. */
 .hands-combo {
   position: absolute;
-  top: calc(var(--space-8, 64px) + 48px);
+  top: 146px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;

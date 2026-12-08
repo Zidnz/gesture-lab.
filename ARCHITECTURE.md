@@ -46,7 +46,7 @@ Entrada: 21 landmarks en coordenadas de imagen normalizadas por MediaPipe (`x`, 
 
 ## Modelo exportado
 
-`ml/` exporta `model.json` según `contracts/model.schema.json`: escalador estándar + capas densas (MLP). La web lo carga e infiere en TypeScript puro, sin dependencias. Desktop lo carga con NumPy. Ambos deben reproducir las predicciones de `contracts/fixtures/model_cases.json` (los genera `ml/`).
+`ml/` exporta `model.json` según `contracts/model.schema.json`: escalador estándar + capas densas (MLP). La web lo carga e infiere en TypeScript puro, sin dependencias. Desktop lo carga con NumPy. Ambos deben reproducir las predicciones de `contracts/fixtures/model_cases.json` sobre `contracts/fixtures/model_fixture.json` (copias de `ml/export/`, entrenadas con datos sintéticos: son fixtures de prueba, no un modelo para usar).
 
 ## Contenido personal
 

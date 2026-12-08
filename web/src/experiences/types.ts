@@ -1,10 +1,13 @@
 import type { GestureEngine } from '../core/engine';
 import type { GestureLabel } from '../core/types';
 import type { PersonalContent } from '../personal/types';
+import type { SpecialIcon } from '../ui/icons';
 import type { Stage } from '../ui/stage';
 
 export interface LegendItem {
   gesture: GestureLabel;
+  /** Gesto de movimiento o de dos manos (core/motion.ts). Si está, la leyenda muestra este gesto especial (icono y nombre propios) en lugar de `gesture`. */
+  special?: SpecialIcon;
   text: string;
 }
 

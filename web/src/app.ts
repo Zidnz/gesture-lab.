@@ -112,6 +112,10 @@ export class App {
       portal: 'Portal',
       corazon: 'Corazón',
       secreto: 'Mensaje secreto',
+      manos: 'Corazón con las manos',
+      album: 'Álbum',
+      lluvia: 'Lluvia de frases',
+      musica: 'Música',
       lab: 'Laboratorio',
       recuerdos: 'Recuerdos',
     };

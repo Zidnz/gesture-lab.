@@ -1,7 +1,7 @@
 /** Router por hash: #/ruta. Funciona en GitHub Pages sin configuración del servidor. */
-export type RouteName = 'inicio' | 'dibujar' | 'portal' | 'corazon' | 'secreto' | 'lab' | 'recuerdos';
+export type RouteName = 'inicio' | 'dibujar' | 'portal' | 'corazon' | 'secreto' | 'manos' | 'album' | 'lluvia' | 'musica' | 'lab' | 'recuerdos';
 
-const ROUTES: RouteName[] = ['inicio', 'dibujar', 'portal', 'corazon', 'secreto', 'lab', 'recuerdos'];
+const ROUTES: RouteName[] = ['inicio', 'dibujar', 'portal', 'corazon', 'secreto', 'manos', 'album', 'lluvia', 'musica', 'lab', 'recuerdos'];
 
 export function currentRoute(): RouteName {
   const name = location.hash.replace(/^#\/?/, '').split('?')[0] ?? '';

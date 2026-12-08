@@ -10,7 +10,7 @@ import type { Experience } from '../experiences/types';
 import type { PersonalContent } from '../personal/types';
 import { Disposer, h } from './dom';
 import { gestureBadge } from './gestureBadge';
-import { handIcon, icon } from './icons';
+import { handIcon, icon, SPECIAL_NAMES, specialIcon } from './icons';
 import { drawSkeleton } from './skeleton';
 import { Stage } from './stage';
 
@@ -33,7 +33,11 @@ export function mountExperience(root: HTMLElement, exp: Experience, deps: ShellD
   const legendList = h(
     'ul',
     { class: 'legend-list' },
-    ...exp.legend.map((item) => h('li', {}, h('span', { class: 'legend-icon', html: handIcon(item.gesture, 40, GESTURE_NAMES[item.gesture]) }), h('span', {}, h('strong', {}, GESTURE_NAMES[item.gesture]), h('span', { class: 'legend-text' }, item.text)))),
+    ...exp.legend.map((item) => {
+      const name = item.special ? SPECIAL_NAMES[item.special] : GESTURE_NAMES[item.gesture];
+      const art = item.special ? specialIcon(item.special, 40, name) : handIcon(item.gesture, 40, name);
+      return h('li', {}, h('span', { class: 'legend-icon', html: art }), h('span', {}, h('strong', {}, name), h('span', { class: 'legend-text' }, item.text)));
+    }),
   );
   const legend = h('aside', { class: 'legend glass', id: 'legend', 'aria-label': 'Gestos de esta experiencia' }, h('h2', { class: 'legend-title' }, 'Gestos'), legendList);
   const legendBtn = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-expanded': 'true', 'aria-controls': 'legend' }, 'Gestos');

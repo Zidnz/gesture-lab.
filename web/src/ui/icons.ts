@@ -21,11 +21,23 @@ export function handIcon(label: GestureLabel, size = 64, title?: string): string
   const key = `${label}:${size}:${title ?? ''}`;
   const hit = cache.get(key);
   if (hit) return hit;
+  const t = title ? `<title>${title}</title>` : '';
+  const svg = `<svg class="hand-icon" viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-hidden="${title ? 'false' : 'true'}">${t}${handMarkup(label)}</svg>`;
+  cache.set(key, svg);
+  return svg;
+}
+
+/**
+ * Marcado interno (sin <svg>) de una mano en un cuadro de 100x100.
+ * `roll` gira la mano en el plano de la imagen y `mirror` la refleja (mano izquierda).
+ */
+function handMarkup(label: GestureLabel, roll = 0, mirror = false): string {
   const g = gesturePose(label === 'none' ? 'open_palm' : label);
   // Para el icono se exagera un poco la vista: menos giro en profundidad, para que sea legible.
   // El pellizco se ve de tres cuartos para que se lea el aro entre pulgar e índice.
   const yaw = label === 'pinch' ? 55 : g.yaw * 0.35;
-  const pts = rotateHand(solveHand(g.pose), label === 'pinch' ? 0 : g.roll, yaw, 0);
+  let pts = rotateHand(solveHand(g.pose), (label === 'pinch' ? 0 : g.roll) + roll, yaw, 0);
+  if (mirror) pts = pts.map(([x, y, z]) => [-x, y, z]);
   // Orden de pintado: dedos de atrás (z mayor) primero.
   const xs = pts.map((p) => p[0]);
   const ys = pts.map((p) => p[1]);
@@ -41,11 +53,47 @@ export function handIcon(label: GestureLabel, size = 64, title?: string): string
   const fingerPaths = chains
     .map((c) => `<path d="${c.d}" stroke="currentColor" stroke-width="${(sw * 1.35).toFixed(1)}"/><path d="${c.d}" stroke="var(--icon-fill, var(--bg-elevated))" stroke-width="${(sw * 0.62).toFixed(1)}"/>`)
     .join('');
+  return `<polygon points="${palm}" fill="var(--icon-fill, var(--bg-elevated))" stroke="currentColor" stroke-width="${(sw * 0.36).toFixed(1)}"/>${fingerPaths}`;
+}
+
+export type SpecialIcon = 'heart_hands' | 'swipe' | 'clap';
+
+/** Iconos de los gestos de movimiento o de dos manos, compuestos con las manos del modelo. */
+export function specialIcon(kind: SpecialIcon, size = 64, title?: string): string {
+  const key = `special:${kind}:${size}:${title ?? ''}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
   const t = title ? `<title>${title}</title>` : '';
-  const svg = `<svg class="hand-icon" viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-hidden="${title ? 'false' : 'true'}">${t}<polygon points="${palm}" fill="var(--icon-fill, var(--bg-elevated))" stroke="currentColor" stroke-width="${(sw * 0.36).toFixed(1)}"/>${fingerPaths}</svg>`;
+  let body: string;
+  const place = (inner: string, x: number, y: number, s: number) => `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
+  if (kind === 'swipe') {
+    body =
+      place(handMarkup('open_palm'), 22, 8, 0.56) +
+      '<path d="M14 84h72M24 76l-10 8 10 8M76 76l10 8-10 8" stroke="currentColor" stroke-width="4" opacity=".85"/>';
+  } else if (kind === 'clap') {
+    body =
+      place(handMarkup('open_palm', 28, true), 0, 14, 0.62) +
+      place(handMarkup('open_palm', -28), 38, 14, 0.62) +
+      '<path d="M50 8v9M36 12l4 7M64 12l-4 7" stroke="currentColor" stroke-width="4"/>';
+  } else {
+    // Dos medias manos curvas que juntas forman un corazón: índices arriba, pulgares abajo.
+    body =
+      '<path d="M50 30C44 16 22 12 14 26c-7 13 4 30 18 42l18 18" stroke="currentColor" stroke-width="9"/>' +
+      '<path d="M50 30C56 16 78 12 86 26c7 13-4 30-18 42L50 86" stroke="currentColor" stroke-width="9"/>' +
+      '<path d="M50 30C44 16 22 12 14 26c-7 13 4 30 18 42l18 18" stroke="var(--icon-fill, var(--bg-elevated))" stroke-width="4"/>' +
+      '<path d="M50 30C56 16 78 12 86 26c7 13-4 30-18 42L50 86" stroke="var(--icon-fill, var(--bg-elevated))" stroke-width="4"/>' +
+      '<circle cx="50" cy="30" r="3" fill="currentColor"/><circle cx="50" cy="86" r="3" fill="currentColor"/>';
+  }
+  const svg = `<svg class="hand-icon" viewBox="0 0 100 100" width="${size}" height="${size}" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-hidden="${title ? 'false' : 'true'}">${t}${body}</svg>`;
   cache.set(key, svg);
   return svg;
 }
+
+export const SPECIAL_NAMES: Record<SpecialIcon, string> = {
+  heart_hands: 'Corazón con las manos',
+  swipe: 'Deslizar',
+  clap: 'Aplauso',
+};
 
 /** Iconos de interfaz (trazo de 2 px, 24x24). */
 export const ICONS = {
@@ -64,6 +112,11 @@ export const ICONS = {
   lab: '<path d="M9 3h6M10 3v6L5 19a1.5 1.5 0 0 0 1.3 2h11.4A1.5 1.5 0 0 0 19 19l-5-10V3"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
   play: '<path d="M7 5l12 7-12 7z"/>',
+  album: '<path d="M4 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/>',
+  rain: '<path d="M7 16a4 4 0 0 1-.5-8A5.5 5.5 0 0 1 17 7a3.5 3.5 0 0 1 .5 7"/><path d="M9 19l-1 2M13 18l-1 3M17 17l-1 2"/>',
+  music: '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.5"/><circle cx="17" cy="16" r="2.5"/>',
+  hands: '<path d="M12 20l-6.5-6.5A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 6.5 6.5z"/><path d="M12 7v3M12 20v-3" opacity=".5"/>',
+  pause: '<path d="M8 5v14M16 5v14"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 } as const;
 

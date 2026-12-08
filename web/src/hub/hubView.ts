@@ -6,28 +6,40 @@ import type { App } from '../app';
 import { GESTURE_NAMES, type GestureLabel } from '../core/types';
 import { timeTogether } from '../personal/loader';
 import { Disposer, h } from '../ui/dom';
-import { handIcon, icon, type ICONS } from '../ui/icons';
+import { handIcon, icon, SPECIAL_NAMES, specialIcon, type ICONS, type SpecialIcon } from '../ui/icons';
 import { openModal } from '../ui/modal';
 import { href, type RouteName } from '../ui/router';
 
 const WELCOME_KEY = 'gesture-lab.welcome.v1';
 
-const CARDS: { route: RouteName; title: string; text: string; icon: keyof typeof ICONS; gestures: GestureLabel[] }[] = [
+type CardGesture = GestureLabel | SpecialIcon;
+const isSpecial = (g: CardGesture): g is SpecialIcon => g in SPECIAL_NAMES;
+const gestureName = (g: CardGesture) => (isSpecial(g) ? SPECIAL_NAMES[g] : GESTURE_NAMES[g]);
+const gestureArt = (g: CardGesture, size: number, title?: string) => (isSpecial(g) ? specialIcon(g, size, title) : handIcon(g, size, title));
+
+const CARDS: { route: RouteName; title: string; text: string; icon: keyof typeof ICONS; gestures: CardGesture[] }[] = [
   { route: 'dibujar', title: 'Dibujar en el aire', text: 'Con la punta del índice, escribe y dibuja con luz sobre el video.', icon: 'brush', gestures: ['point', 'pinch', 'open_palm'] },
   { route: 'portal', title: 'Portal de recuerdos', text: 'Forma un marco con las dos manos y asómate a nuestras fotos.', icon: 'portal', gestures: ['open_palm', 'peace'] },
   { route: 'corazon', title: 'Un corazón en tus manos', text: 'Gíralo con un pellizco, agrándalo con las dos manos y hazlo estallar.', icon: 'heart', gestures: ['pinch', 'open_palm'] },
   { route: 'secreto', title: 'Mensaje secreto', text: 'Una carta guardada bajo llave. La llave es una secuencia de gestos.', icon: 'letter', gestures: ['peace', 'thumbs_up', 'open_palm'] },
+  { route: 'manos', title: 'Corazón con las manos', text: 'Haz un corazón con las dos manos y mira lo que pasa. Aplaude para pedir más.', icon: 'hands', gestures: ['heart_hands', 'clap'] },
+  { route: 'album', title: 'Nuestro álbum', text: 'Las fotos como un libro: desliza para pasar de página y pellizca para acercarte.', icon: 'album', gestures: ['swipe', 'pinch', 'peace'] },
+  { route: 'lluvia', title: 'Lluvia de frases', text: 'Frases que caen como lluvia. Atrápalas con la mano abierta.', icon: 'rain', gestures: ['open_palm', 'pinch'] },
+  { route: 'musica', title: 'Nuestra música', text: 'Nuestras canciones, controladas con las manos.', icon: 'music', gestures: ['open_palm', 'peace'] },
 ];
 
-const GUIDE: GestureLabel[] = ['open_palm', 'point', 'pinch', 'peace', 'thumbs_up', 'fist'];
+const GUIDE: CardGesture[] = ['open_palm', 'point', 'pinch', 'peace', 'thumbs_up', 'fist', 'heart_hands', 'swipe', 'clap'];
 
-const GUIDE_TEXT: Partial<Record<GestureLabel, string>> = {
+const GUIDE_TEXT: Partial<Record<CardGesture, string>> = {
   open_palm: 'Los cinco dedos estirados, palma hacia la cámara.',
   point: 'Solo el índice estirado; los demás doblados.',
   pinch: 'Junta las puntas del pulgar y el índice.',
   peace: 'Índice y medio estirados, separados en V.',
   thumbs_up: 'Puño de lado con el pulgar hacia arriba.',
   fist: 'Todos los dedos cerrados, pulgar por fuera.',
+  heart_hands: 'Con las dos manos: puntas de índices juntas arriba y de pulgares abajo.',
+  swipe: 'Mueve la mano abierta rápido hacia un lado, arriba o abajo.',
+  clap: 'Junta las dos palmas con un movimiento rápido.',
 };
 
 export function hubView(root: HTMLElement, app: App): () => void {
@@ -57,7 +69,7 @@ export function hubView(root: HTMLElement, app: App): () => void {
       h('span', { class: 'exp-card-icon', html: icon(c.icon, 28) }),
       h('h3', {}, c.title),
       h('p', {}, c.text),
-      h('span', { class: 'exp-card-gestures', 'aria-label': `Gestos: ${c.gestures.map((g) => GESTURE_NAMES[g]).join(', ')}` }, ...c.gestures.map((g) => h('span', { class: 'mini-hand', html: handIcon(g, 30) }))),
+      h('span', { class: 'exp-card-gestures', 'aria-label': `Gestos: ${c.gestures.map(gestureName).join(', ')}` }, ...c.gestures.map((g) => h('span', { class: 'mini-hand', html: gestureArt(g, 30) }))),
       h('span', { class: 'exp-card-go', 'aria-hidden': 'true' }, 'Abrir'),
     ),
   );
@@ -65,7 +77,7 @@ export function hubView(root: HTMLElement, app: App): () => void {
   const guide = h(
     'ul',
     { class: 'guide' },
-    ...GUIDE.map((g) => h('li', { class: 'guide-item' }, h('span', { class: 'guide-icon', html: handIcon(g, 72, GESTURE_NAMES[g]) }), h('strong', {}, GESTURE_NAMES[g]), h('span', { class: 'muted small' }, GUIDE_TEXT[g] ?? ''))),
+    ...GUIDE.map((g) => h('li', { class: 'guide-item' }, h('span', { class: 'guide-icon', html: gestureArt(g, 72, gestureName(g)) }), h('strong', {}, gestureName(g)), h('span', { class: 'muted small' }, GUIDE_TEXT[g] ?? ''))),
   );
 
   const originNote =
@@ -88,7 +100,7 @@ export function hubView(root: HTMLElement, app: App): () => void {
       h('div', { class: 'counter', 'aria-live': 'off' }, counterMain, counterSub),
       originNote,
     ),
-    h('section', { class: 'hub-section', 'aria-labelledby': 'exp-title' }, h('h2', { id: 'exp-title', class: 'section-title' }, 'Cuatro cosas para hacer con las manos'), h('div', { class: 'exp-grid' }, ...cards)),
+    h('section', { class: 'hub-section', 'aria-labelledby': 'exp-title' }, h('h2', { id: 'exp-title', class: 'section-title' }, 'Ocho cosas para hacer con las manos'), h('div', { class: 'exp-grid' }, ...cards)),
     h('section', { class: 'hub-section', 'aria-labelledby': 'guide-title' }, h('h2', { id: 'guide-title', class: 'section-title' }, 'Guía de gestos'), h('p', { class: 'muted section-lead' }, 'Funciona mejor con buena luz, la mano completa dentro del cuadro y a medio metro de la cámara.'), guide),
     h(
       'footer',

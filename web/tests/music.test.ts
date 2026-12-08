@@ -224,3 +224,44 @@ describe('CompanionState', () => {
     expect(s.variant).toBe('sleep');
   });
 });
+
+describe('piano en el aire', () => {
+  it('una octava y media: 11 blancas y 7 negras, Do 4 a Fa 5', async () => {
+    const { buildKeys } = await import('../src/experiences/music/piano');
+    const keys = buildKeys();
+    expect(keys.filter((k) => !k.black)).toHaveLength(11);
+    expect(keys.filter((k) => k.black)).toHaveLength(7);
+    expect(Math.min(...keys.map((k) => k.midi))).toBe(60);
+    expect(Math.max(...keys.map((k) => k.midi))).toBe(77);
+  });
+
+  it('las negras tienen prioridad y fuera del teclado no hay tecla', async () => {
+    const { buildKeys, hitKey, KEYBOARD } = await import('../src/experiences/music/piano');
+    const keys = buildKeys();
+    const black = keys.findIndex((k) => k.black);
+    const k = keys[black]!;
+    expect(hitKey(keys, (k.x0 + k.x1) / 2, k.y0 + 0.01)).toBe(black);
+    expect(keys[hitKey(keys, (k.x0 + k.x1) / 2, KEYBOARD.y1 - 0.01)]!.black).toBe(false);
+    expect(hitKey(keys, 0.5, 0.2)).toBe(-1);
+  });
+
+  it('una punta que baja rápido toca una vez, más fuerte si baja más rápido, y se rearma al subir', async () => {
+    const { buildKeys, PressDetector, velocityFor } = await import('../src/experiences/music/piano');
+    const keys = buildKeys();
+    const p = new PressDetector(keys);
+    const x = (keys[0]!.x0 + keys[0]!.x1) / 2;
+    expect(p.update([{ id: 1, x, y: 0.5 }], 0)).toEqual([]);
+    const hit = p.update([{ id: 1, x, y: 0.85 }], 100);
+    expect(hit).toHaveLength(1);
+    expect(hit[0]!.key).toBe(0);
+    expect(p.update([{ id: 1, x, y: 0.86 }], 200)).toEqual([]);
+    p.update([{ id: 1, x, y: 0.5 }], 300);
+    expect(p.update([{ id: 1, x, y: 0.7 }], 400)).toHaveLength(1);
+    // Bajar despacio no toca.
+    const q = new PressDetector(keys);
+    q.update([{ id: 2, x, y: 0.58 }], 0);
+    expect(q.update([{ id: 2, x, y: 0.61 }], 1000)).toEqual([]);
+    expect(velocityFor(3)).toBeGreaterThan(velocityFor(0.5));
+    expect(velocityFor(100)).toBe(1);
+  });
+});

@@ -7,6 +7,7 @@ import { GESTURE_NAMES, type GestureLabel } from '../core/types';
 import { timeTogether } from '../personal/loader';
 import { Disposer, h } from '../ui/dom';
 import { handIcon, icon, SPECIAL_NAMES, specialIcon, type ICONS, type SpecialIcon } from '../ui/icons';
+import { mountHandNav } from '../ui/handNav';
 import { openModal } from '../ui/modal';
 import { penguin, type PenguinVariant } from '../ui/penguin';
 
@@ -41,7 +42,7 @@ const CARDS: { route: RouteName; title: string; text: string; icon: keyof typeof
   { route: 'manos', title: 'Corazón con las manos', text: 'Haz un corazón con las dos manos y mira lo que pasa. Aplaude para pedir más.', icon: 'hands', gestures: ['heart_hands', 'clap'] },
   { route: 'album', title: 'Nuestro álbum', text: 'Las fotos como un libro: desliza para pasar de página y pellizca para acercarte.', icon: 'album', gestures: ['swipe', 'pinch', 'peace'] },
   { route: 'lluvia', title: 'Lluvia de frases', text: 'Frases que caen como lluvia. Atrápalas con la mano abierta.', icon: 'rain', gestures: ['open_palm', 'pinch'] },
-  { route: 'musica', title: 'Nuestra música', text: 'Nuestras canciones, controladas con las manos.', icon: 'music', gestures: ['open_palm', 'peace'] },
+  { route: 'musica', title: 'Nuestra música', text: 'Un piano en el aire y nuestras canciones, controladas con las manos.', icon: 'music', gestures: ['point', 'peace', 'swipe'] },
 ];
 
 const GUIDE: CardGesture[] = ['open_palm', 'point', 'pinch', 'peace', 'thumbs_up', 'fist', 'heart_hands', 'swipe', 'clap'];
@@ -61,6 +62,8 @@ const GUIDE_TEXT: Partial<Record<CardGesture, string>> = {
 export function hubView(root: HTMLElement, app: App): () => void {
   const d = new Disposer();
   const p = app.personal;
+  const handNav = mountHandNav(app, 'inicio');
+  d.add(handNav.dispose);
   const name = p.herName.trim();
 
   const counterMain = h('p', { class: 'counter-main' });
@@ -167,7 +170,7 @@ export function hubView(root: HTMLElement, app: App): () => void {
         : h('h1', { class: 'hub-title' }, h('span', { class: 'hub-title-name' }, 'Hola')),
       h('p', { class: 'hero-lead' }, 'Ocho pequeñas sorpresas que se abren con las manos. Pon la cámara, sonríe y juega.'),
       h('div', { class: 'counter', 'aria-live': 'off' }, h('span', { class: 'counter-dot', 'aria-hidden': 'true' }), h('div', {}, counterMain, counterSub)),
-      h('div', { class: 'row hero-actions' }, h('a', { class: 'btn btn-primary btn-glow', href: '#exp-title' }, 'Ver las sorpresas'), h('a', { class: 'btn btn-ghost', href: cardHref('secreto'), html: `${icon('letter', 18)}<span>Mensaje secreto</span>` })),
+      h('div', { class: 'row hero-actions' }, h('a', { class: 'btn btn-primary btn-glow', href: '#exp-title' }, 'Ver las sorpresas'), h('a', { class: 'btn btn-ghost', href: cardHref('secreto'), html: `${icon('letter', 18)}<span>Mensaje secreto</span>` }), handNav.button),
       originNote,
     ),
     heroArt,

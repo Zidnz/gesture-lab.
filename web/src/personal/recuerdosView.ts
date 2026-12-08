@@ -5,6 +5,7 @@
 import type { App } from '../app';
 import { GESTURE_LABELS, GESTURE_NAMES, type GestureLabel } from '../core/types';
 import { Disposer, h } from '../ui/dom';
+import { mountHandNav } from '../ui/handNav';
 import { icon } from '../ui/icons';
 import { toast } from '../ui/toast';
 import { sanitizeConfig } from './loader';
@@ -42,6 +43,9 @@ async function downscale(file: Blob): Promise<Blob> {
 
 export function recuerdosView(root: HTMLElement, app: App): () => void {
   const d = new Disposer();
+  const handNav = mountHandNav(app, 'recuerdos');
+  d.add(handNav.dispose);
+  handNav.button.classList.add('btn-sm');
   const photos: Blob[] = [];
   const urls: string[] = [];
   d.add(() => urls.forEach((u) => URL.revokeObjectURL(u)));
@@ -195,7 +199,7 @@ export function recuerdosView(root: HTMLElement, app: App): () => void {
     h(
       'main',
       { class: 'mem-page', 'data-theme': 'gift', id: 'main' },
-      h('header', { class: 'mem-head' }, h('a', { class: 'btn btn-ghost btn-sm', href: '#/', html: `${icon('back', 18)}<span>Inicio</span>` }), h('div', {}, h('h1', {}, 'Cargar recuerdos'), h('p', { class: 'muted' }, 'Nombres, fecha, carta y fotos. Se guardan solo en este navegador.'))),
+      h('header', { class: 'mem-head' }, h('a', { class: 'btn btn-ghost btn-sm', href: '#/', html: `${icon('back', 18)}<span>Inicio</span>` }), h('div', {}, h('h1', {}, 'Cargar recuerdos'), h('p', { class: 'muted' }, 'Nombres, fecha, carta y fotos. Se guardan solo en este navegador.')), handNav.button),
       fileNotice,
       form,
     ),

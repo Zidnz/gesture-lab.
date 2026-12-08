@@ -161,11 +161,13 @@ export function hubView(root: HTMLElement, app: App): () => void {
   const garden = h(
     'div',
     { class: 'hero-garden', 'aria-hidden': 'true' },
-    ...Array.from({ length: 11 }, (_, i) => {
-      const [c1, c2] = TULIP_COLORS[(i * 2) % TULIP_COLORS.length]!;
-      const x = (i / 10) * 100;
-      const tall = 0.75 + ((i * 7) % 5) * 0.14;
-      return h('span', { class: 'garden-tulip', style: `--x:${x.toFixed(1)}%;--g:${(0.15 + (i % 5) * 0.14).toFixed(2)}s;--sw:${(3.6 + (i % 4) * 0.7).toFixed(1)}s;--z:${i % 3}`, html: tulip({ size: 150, petal: c1, light: c2, stem: tall }) });
+    ...Array.from({ length: 17 }, (_, i) => {
+      const [c1, c2] = TULIP_COLORS[(i * 3) % TULIP_COLORS.length]!;
+      // Repartidos con un pequeño desorden para que parezca un jardín y no una fila.
+      const x = (i / 16) * 100 + (((i * 37) % 7) - 3) * 0.8;
+      const tall = 0.7 + ((i * 7) % 5) * 0.15;
+      const size = 130 + ((i * 11) % 4) * 22;
+      return h('span', { class: 'garden-tulip', style: `--x:${x.toFixed(1)}%;--g:${(0.15 + (i % 6) * 0.13).toFixed(2)}s;--sw:${(3.4 + (i % 4) * 0.7).toFixed(1)}s;--z:${i % 3}`, html: tulip({ size, petal: c1, light: c2, stem: tall }) });
     }),
   );
   // Pétalos que caen lentamente sobre el hero.

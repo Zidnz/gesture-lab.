@@ -1269,14 +1269,16 @@
   background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.6) 48%, transparent 60%);
   background-size: 260% 100%;
   background-position: 140% 0;
-  animation: letter-shine 2.6s ease-in-out 2.7s 1 both;
+  animation: letter-shine 2.6s ease-in-out 2.7s 1 forwards;
+  opacity: 1;
 }
 @keyframes letter-shine {
   from {
     background-position: 140% 0;
   }
   to {
-    background-position: -60% 0;
+    background-position: -110% 0;
+    opacity: 0;
   }
 }
 .letter-title {
@@ -1356,14 +1358,6 @@
   font-family: var(--script);
   font-size: clamp(2.4rem, 6vw, 3.2rem);
   color: #b0307a;
-}
-.letter-sign::before {
-  content: 'Con todo mi amor,';
-  display: block;
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 1rem;
-  color: #8a6a96;
 }
 .letter-actions {
   margin-top: var(--space-5);
@@ -2269,9 +2263,8 @@
   .hero-garden {
     height: 150px;
   }
-  .garden-tulip svg {
-    width: 56px;
-    height: 112px;
+  .garden-tulip {
+    scale: 0.72;
   }
   .garden-tulip:nth-child(even) {
     display: none;

@@ -151,6 +151,14 @@ export function buildScenario(id: string, opts: ScenarioOptions = {}): Scenario 
       segs.push({ dur: 6000 });
       return { id, title: 'Mensaje secreto', loop: false, segments: segs };
     }
+    case 'ily':
+      // Seña "te amo" sostenida (prueba de la sorpresa oculta).
+      return {
+        id,
+        title: 'Te amo',
+        loop: false,
+        segments: [{ dur: 900 }, { dur: 2400, right: R('ily', [0.5, 0.62], { anchor: 'palm', size: 175 }) }, { dur: 8000 }],
+      };
     case 'hands': {
       // Corazón con las manos, se separan, aplauso, y otro corazón más grande.
       const apart = (u: number, c: [number, number], hgt: number, from: number, to: number) => heartHands(c, hgt, from + (to - from) * u);
@@ -243,7 +251,7 @@ export function buildScenario(id: string, opts: ScenarioOptions = {}): Scenario 
   }
 }
 
-export const SCENARIO_IDS = ['gestures', 'draw', 'portal', 'heart', 'secret', 'help', 'hands', 'album', 'swipes'] as const;
+export const SCENARIO_IDS = ['gestures', 'draw', 'portal', 'heart', 'secret', 'help', 'hands', 'album', 'swipes', 'ily'] as const;
 
 /** Escenario por defecto para cada ruta cuando se usa `?replay` sin nombre o `?replay=auto`. */
 export const DEFAULT_SCENARIO_BY_ROUTE: Record<string, string> = {

@@ -150,7 +150,7 @@ export class SecretExperience implements Experience {
         { class: `letter-tulips letter-tulips-${side}`, 'aria-hidden': 'true' },
         ...[0, 1, 2].map((k) => {
           const [c1, c2] = TULIP_COLORS[(k + (side === 'l' ? 0 : 2)) % TULIP_COLORS.length]!;
-          return h('span', { html: tulip({ size: 70 + k * 16, petal: c1, light: c2, stem: 0.8 + k * 0.15 }) });
+          return h('span', { html: tulip({ size: 96 + k * 22, petal: c1, light: c2, stem: 0.8 + k * 0.18 }) });
         }),
       );
     const paper = h(

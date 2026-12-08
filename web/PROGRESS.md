@@ -22,9 +22,15 @@ Rama `agent/web`. Este archivo se actualiza en cada hito.
   - Anillo de progreso para gestos sostenidos. Se recortan los últimos cuadros de cada trazo para no dejar "colas" al cambiar de gesto.
   - Captura: `/home/claude/screens/web/m2-dibujar.png`.
 
+- **M3 — Inicio, mensaje secreto y contenido personal**
+  - Inicio (`#/`): saludo con su nombre, contador en vivo desde la fecha de inicio ("Hoy cumplimos 13 meses" el día 8), cuatro tarjetas, guía de gestos con iconos SVG generados del mismo modelo de mano del simulador, bienvenida que explica el permiso de cámara y el procesamiento local.
+  - Mensaje secreto (`#/secreto`): secuencia configurable (por defecto paz, pulgar arriba, mano abierta), anillo de sostén por paso, aviso y sacudida al equivocarse, tiempo límite entre pasos, sobre que se abre y carta con máquina de escribir (respeta `prefers-reduced-motion`).
+  - Contenido personal: `personal/config.json` → IndexedDB ("Cargar recuerdos", `#/recuerdos`, con fotos reducidas a 1800 px, importar/exportar JSON, borrar) → demostración neutra. Ejemplo documentado en `web/personal.example/`.
+  - Capturas: `m3-inicio.png`, `m3-secreto-progreso.png`, `m3-secreto-carta.png`, `m3-recuerdos.png`.
+
 ## En curso
 
-- M3 — Hub, mensaje secreto y contenido personal.
+- Integrar el cambio de contrato (normalize con `aspect`) y M4 Portal.
 
 ## Siguientes
 

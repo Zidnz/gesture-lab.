@@ -1,6 +1,6 @@
 # Contenido personal: nunca al repositorio
 web/public/personal/
-personal/
+/personal/
 
 # Datos crudos y modelos pesados
 ml/data/raw/

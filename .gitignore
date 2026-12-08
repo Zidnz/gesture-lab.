@@ -1,0 +1,26 @@
+# Contenido personal: nunca al repositorio
+web/public/personal/
+personal/
+
+# Datos crudos y modelos pesados
+ml/data/raw/
+fall/data/raw/
+*.task
+*.mp4
+*.avi
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Sistema
+.DS_Store
+Thumbs.db

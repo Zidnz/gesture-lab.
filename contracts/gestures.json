@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "labels": [
+    {"id": "none", "description": "Sin gesto reconocible o mano en transición"},
+    {"id": "open_palm", "description": "Mano abierta, cinco dedos extendidos"},
+    {"id": "fist", "description": "Puño cerrado, pulgar por fuera"},
+    {"id": "point", "description": "Solo el índice extendido"},
+    {"id": "pinch", "description": "Punta de pulgar e índice juntas, demás dedos libres"},
+    {"id": "peace", "description": "Índice y medio extendidos en V"},
+    {"id": "thumbs_up", "description": "Pulgar arriba, demás dedos cerrados"},
+    {"id": "palm_thumb_tucked", "description": "Palma al frente con el pulgar doblado hacia la palma (paso 1 de la señal de ayuda)"},
+    {"id": "fist_over_thumb", "description": "Dedos cerrados atrapando el pulgar (paso 2 de la señal de ayuda)"}
+  ],
+  "sequences": [
+    {
+      "id": "help_signal",
+      "description": "Señal de ayuda (Signal for Help): palma con pulgar doblado seguida de dedos cerrados sobre el pulgar",
+      "steps": ["palm_thumb_tucked", "fist_over_thumb"],
+      "max_step_gap_ms": 2000,
+      "min_hold_ms": 300
+    }
+  ]
+}

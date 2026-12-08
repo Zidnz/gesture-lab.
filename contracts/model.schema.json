@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "gesture-lab exported classifier",
+  "type": "object",
+  "required": ["format", "version", "input_dim", "labels", "scaler", "layers", "metadata"],
+  "properties": {
+    "format": {"const": "gesture-lab-mlp"},
+    "version": {"type": "integer", "minimum": 1},
+    "input_dim": {"const": 63},
+    "labels": {"type": "array", "items": {"type": "string"}, "minItems": 2},
+    "scaler": {
+      "type": "object",
+      "required": ["mean", "scale"],
+      "properties": {
+        "mean": {"type": "array", "items": {"type": "number"}, "minItems": 63, "maxItems": 63},
+        "scale": {"type": "array", "items": {"type": "number"}, "minItems": 63, "maxItems": 63}
+      }
+    },
+    "layers": {
+      "type": "array",
+      "description": "Capas densas en orden. W tiene forma [in][out]; salida = act(x @ W + b). La última capa usa softmax.",
+      "items": {
+        "type": "object",
+        "required": ["W", "b", "activation"],
+        "properties": {
+          "W": {"type": "array", "items": {"type": "array", "items": {"type": "number"}}},
+          "b": {"type": "array", "items": {"type": "number"}},
+          "activation": {"enum": ["relu", "tanh", "identity", "softmax"]}
+        }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "required": ["trained_at", "n_samples", "metrics"],
+      "properties": {
+        "trained_at": {"type": "string"},
+        "n_samples": {"type": "integer"},
+        "metrics": {"type": "object"},
+        "confidence_threshold": {"type": "number"}
+      }
+    }
+  }
+}

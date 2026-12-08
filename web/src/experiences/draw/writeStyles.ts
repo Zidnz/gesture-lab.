@@ -66,6 +66,8 @@ export const WRITE_CSS = `
   color: transparent;
 }
 .write-char { display: inline-block; }
+.write-char.is-space { width: 0.45em; }
+.write-hint.is-hidden { opacity: 0; }
 .write-char.is-new { animation: write-pop 520ms var(--ease-spring) both; }
 @keyframes write-pop {
   from { opacity: 0; transform: translateY(26px) scale(0.4); filter: blur(8px); }
@@ -173,6 +175,8 @@ export const WRITE_CSS = `
 @media (max-width: 720px) {
   .write-line { top: calc(${TOP} + 56px); max-width: calc(100vw - 24px); padding: var(--space-2) var(--space-4); min-height: 64px; }
   .write-placeholder { font-size: var(--text-md); }
+  .write-text { font-size: clamp(1.6rem, 8vw, 2.6rem); letter-spacing: 0.02em; }
+  .write-caret { font-size: clamp(1.6rem, 8vw, 2.6rem); }
   .write-bubble { width: 72px; height: 72px; font-size: 2rem; }
   .write-hint { top: calc(${TOP} + 132px); }
 }

@@ -49,6 +49,7 @@ export class WriteMode {
   private choices: { el: HTMLButtonElement; char: string | null }[] = [];
   private dwell: { el: HTMLButtonElement; t: number } | null = null;
   private penguinEl!: HTMLElement;
+  private hintEl!: HTMLElement;
   private banner = new PhraseBanner('write-phrase');
   private phrase: string | undefined;
   private holds: HoldDetector[] = [];
@@ -79,7 +80,7 @@ export class WriteMode {
     const line = h('div', { class: 'write-line glass' }, this.textEl, h('span', { class: 'write-caret', 'aria-hidden': 'true' }));
     this.choicesEl = h('div', { class: 'write-choices', role: 'group', 'aria-label': 'Elige la letra' });
     this.penguinEl = h('div', { class: 'write-penguin', 'aria-hidden': 'true', html: penguin({ size: 92, bow: true, wave: true }) });
-    const hint = h('p', { class: 'write-hint glass' }, 'Escribe una letra con el índice. Baja el dedo o haz una pausa para que la reconozca.');
+    const hint = (this.hintEl = h('p', { class: 'write-hint glass' }, 'Escribe una letra con el índice. Baja el dedo o haz una pausa para que la reconozca.'));
     const btn = (label: string, ic: Parameters<typeof icon>[0] | null, fn: () => void, cls = 'btn-ghost') => {
       const b = h('button', { class: `btn ${cls} btn-sm`, type: 'button', html: `${ic ? icon(ic, 16) : ''}<span>${label}</span>` });
       b.addEventListener('click', fn);
@@ -373,6 +374,7 @@ export class WriteMode {
       h('span', { class: `write-char${ch === ' ' ? ' is-space' : ''}${animateLast && i === text.length - 1 ? ' is-new' : ''}` }, ch === ' ' ? ' ' : ch),
     );
     if (!text) spans.push(h('span', { class: 'write-placeholder' }, 'Escribe en el aire'));
+    this.hintEl?.classList.toggle('is-hidden', text.length > 0);
     this.textEl.replaceChildren(...spans);
   }
 

@@ -1,0 +1,11 @@
+# Agente de escritorio. Versiones probadas con Python 3.13 (Linux).
+# Instalar desde la raíz del repo: pip install -r desktop/requirements.txt
+numpy==2.5.3
+opencv-python==5.0.0.93
+mediapipe==0.10.32
+pynput==1.8.2
+PyYAML==6.0.3
+# Las pruebas usan el generador sintético de gesturelab, que necesita pandas
+pandas==3.0.5
+pytest==9.1.1
+# El paquete gesturelab (ml/) se importa directamente desde el repositorio; no hace falta instalarlo.

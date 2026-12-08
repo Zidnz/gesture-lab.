@@ -9,6 +9,7 @@ import { icon } from '../../ui/icons';
 import { toast } from '../../ui/toast';
 import { drawHoldRing, HoldDetector, palmCenter, token } from '../hold';
 import type { Experience, ExperienceContext } from '../types';
+import { handCursor } from '../../ui/handCursor';
 
 interface Stroke {
   color: string;
@@ -72,6 +73,8 @@ export class DrawExperience implements Experience {
   private brush: Brush = 'line';
 
   mount(ctx: ExperienceContext): void {
+    // El índice dibuja aquí: el cursor de mano global no debe disparar clics mientras se traza.
+    handCursor.suspend(true);
     this.ctx = ctx;
     const { stage, engine, hud } = ctx;
     this.colors = [token('--accent'), token('--accent-2'), token('--accent-3'), token('--success'), '#6fd6ff', token('--text')];
@@ -161,6 +164,7 @@ export class DrawExperience implements Experience {
   }
 
   unmount(): void {
+    handCursor.suspend(false);
     this.d.dispose();
     this.strokes = [];
     this.particles = [];

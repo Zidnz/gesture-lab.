@@ -569,3 +569,10 @@
     animation: none !important;
   }
 }
+@media (min-width: 1100px) {
+  /* Deja libre la leyenda de gestos de la izquierda. */
+  .music-sp {
+    left: calc(50% + 150px);
+    width: min(900px, calc(100vw - 360px));
+  }
+}

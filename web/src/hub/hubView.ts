@@ -171,7 +171,7 @@ export function hubView(root: HTMLElement, app: App): () => void {
       originNote,
     ),
     heroArt,
-    h('div', { class: 'hero-walk', 'aria-hidden': 'true', html: penguin({ size: 34 }) }),
+    h('div', { class: 'hero-walk', 'aria-hidden': 'true', html: `<span class="hero-family">${penguin({ size: 30, variant: 'tulip' })}${penguin({ size: 36, variant: 'heart', bow: true })}${penguin({ size: 28 })}</span>` }),
   );
 
   if (!reduced && finePointer) {

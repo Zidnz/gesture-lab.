@@ -109,11 +109,13 @@ class FallEvent:
     onset:  primer cuadro etiquetado 0 (empieza la caída / transición)
     impact: primer cuadro etiquetado 1 (la persona ya está en el piso).
             Lo usamos como "momento del impacto" para medir la latencia.
-    Para ADL sin transición, ambos son None.
+    En las ADL donde la persona se acuesta a propósito también hay cuadros 0 y 1:
+    se guardan (sirven para el análisis de errores) pero `is_fall` es False.
     """
     seq: str
     onset: float | None
     impact: float | None
+    is_fall: bool = False
 
 
 def events(labels: pd.DataFrame, raw_dir: Path = DATA_RAW) -> dict[str, FallEvent]:
@@ -128,5 +130,5 @@ def events(labels: pd.DataFrame, raw_dir: Path = DATA_RAW) -> dict[str, FallEven
             onset = float(sync.get(int(f0.iloc[0]), np.nan)) / 1000.0
         if len(f1):
             impact = float(sync.get(int(f1.iloc[0]), np.nan)) / 1000.0
-        out[seq] = FallEvent(seq, onset, impact)
+        out[seq] = FallEvent(seq, onset, impact, is_fall(seq))
     return out

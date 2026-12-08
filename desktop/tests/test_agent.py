@@ -22,10 +22,7 @@ class LabeledHand(Hand):
 
 class FakeClassifier:
     def __call__(self, hand):
-        p = {hand.label: 0.95}
-        if hand.label in ("palm_thumb_tucked", "fist_over_thumb"):
-            p = {hand.label: 0.95}
-        return hand.label, 0.95, p
+        return hand.label, 0.95, {hand.label: 0.95}
 
 
 def make(profile="mouse", **over):
@@ -152,3 +149,68 @@ def test_end_to_end_with_synthetic_landmarks_and_rules(profile):
     assert len(alerts) == 1
     if profile == "mouse":
         assert actions.of("move") and actions.of("click")
+
+
+def test_panic_from_another_thread_mid_frame_wins_over_arming():
+    """Carrera: el pánico llega (hilo de pynput) cuando el cuadro ya decidió armar pero aún no
+    asignó armed = True. Sin sincronización, el agente quedaría armado después del pánico."""
+    import threading
+    import time
+
+    threads = []
+
+    class RacyAgent(Agent):
+        trigger = False
+
+        @property
+        def armed(self):
+            # Primera lectura de "armed" en el cuadro que completa el puño: ya se decidió armar
+            # (pasaron las comprobaciones) y falta asignar armed = True. Ahí se cuela el pánico.
+            if self.trigger and not threads and threading.current_thread() is threading.main_thread():
+                th = threading.Thread(target=self.panic, args=(0.0,))
+                threads.append(th)
+                th.start()
+                time.sleep(0.05)
+            return self.__dict__.get("_armed", False)
+
+        @armed.setter
+        def armed(self, v):
+            self.__dict__["_armed"] = v
+
+    cfg = load_config(overrides={"profile": "mouse"})
+    agent = RacyAgent(cfg, SimulatedBackend(), classifier=FakeClassifier())
+    hold = cfg["safety"]["arm_hold_ms"]
+    t = 0.0
+    while t <= hold + 500:
+        # el cuadro en que el puño completa arm_hold_ms (según el inicio que registró el agente)
+        agent.trigger = agent._arm_start is not None and t - agent._arm_start >= hold
+        agent.process(LabeledHand("fist"), t)
+        t += DT
+    for th in threads:
+        th.join(timeout=2)
+    assert threads, "la prueba no llegó a provocar la carrera"
+    assert not agent.armed
+
+
+def test_agent_with_exported_model_classifier():
+    """El agente funciona con FrameClassifier("model") sobre ml/export/model.json."""
+    from desktop.agent import FrameClassifier
+    from gesturelab.classifiers import DEFAULT_MODEL_PATH
+
+    if not DEFAULT_MODEL_PATH.exists():
+        pytest.skip("no hay model.json exportado")
+    rng = np.random.default_rng(11)
+    person = Person.sample("m", rng)
+    person.noise = 0.0015
+    st = simulate_stream([("open_palm", 400), ("fist", 1500), ("open_palm", 500), ("point", 1200)], rng, person,
+                         Session.sample("m-s", rng), fps=FPS)
+    cfg = load_config(overrides={"classifier": "model"})
+    clf = FrameClassifier("model", cfg["model_path"])
+    label, conf, probs = clf(Hand(st.landmarks[0], st.handedness, st.aspect))
+    assert set(probs) == set(clf.clf.labels) and abs(sum(probs.values()) - 1) < 1e-9 and 0 <= conf <= 1
+    actions = SimulatedBackend()
+    agent = Agent(cfg, actions, clf)
+    evs = []
+    for lm, t in zip(st.landmarks, st.times_ms):
+        evs += agent.process(Hand(lm, st.handedness, st.aspect), float(t)).events
+    assert "armado" in evs and actions.of("move")

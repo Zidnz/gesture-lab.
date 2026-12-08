@@ -5,6 +5,7 @@ hay mano) y un tiempo. Eso permite probarlo con landmarks sintéticos y acciones
 """
 from __future__ import annotations
 
+import threading
 from collections import deque
 from dataclasses import dataclass, field
 
@@ -191,6 +192,9 @@ class Agent:
             threshold=hs["threshold"], smoothing_frames=hs["smoothing_frames"], cooldown_ms=hs["cooldown_ms"],
             step2_extra=tuple(hs.get("step2_extra") or ()))) if hs.get("enabled", True) else None
         self.alerter = alerter
+        # panic() llega desde el hilo de pynput; process() corre en el hilo de la cámara.
+        # El candado garantiza que un pánico nunca quede "pisado" por un armado a medio cuadro.
+        self._lock = threading.RLock()
         self.armed = False
         self._lock_until = -1e18
         self._arm_start = None
@@ -213,7 +217,11 @@ class Agent:
             events.append(f"desarmado: {reason}")
 
     def panic(self, t_ms: float) -> None:
-        """Tecla de pánico: desarma de inmediato y bloquea el rearmado un momento."""
+        """Tecla de pánico: desarma y bloquea el rearmado un momento. Segura desde otro hilo."""
+        with self._lock:
+            self._panic(t_ms)
+
+    def _panic(self, t_ms: float) -> None:
         events: list = []
         self.disarm("pánico", events)
         self.actions.release_all()
@@ -243,6 +251,10 @@ class Agent:
 
     # -- ciclo por cuadro --------------------------------------------------
     def process(self, hand: Hand | None, t_ms: float) -> FrameState:
+        with self._lock:
+            return self._process(hand, t_ms)
+
+    def _process(self, hand: Hand | None, t_ms: float) -> FrameState:
         events: list = []
         if hand is not None:
             raw, conf, probs = self.classify(hand)

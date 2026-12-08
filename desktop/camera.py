@@ -52,6 +52,30 @@ def draw_overlay(frame: np.ndarray, st: FrameState, agent: Agent, fps: float, ha
         _put(frame, "SEÑAL DE AYUDA DETECTADA (alerta local)", (14, 92), font, 0.7, WHITE, 2, cv2.LINE_AA)
 
 
+def start_panic_hotkey(agent: Agent, hotkey: str | None, now, preview: bool):
+    """Registra la tecla de pánico global; si no se puede, lo avisa en consola."""
+    import os
+    import platform
+
+    fallback = "ESC en la vista previa o Ctrl+C en la terminal" if preview else "solo Ctrl+C en la terminal"
+    if not hotkey:
+        print(f"AVISO: sin tecla de pánico global configurada; usa {fallback}.", file=sys.stderr)
+        return None
+    if platform.system() == "Linux" and os.environ.get("WAYLAND_DISPLAY"):
+        print("AVISO: sesión Wayland: la tecla de pánico global y el control del mouse pueden no funcionar "
+              f"(usa una sesión X11). Alternativa: {fallback}.", file=sys.stderr)
+    try:
+        from pynput import keyboard
+
+        listener = keyboard.GlobalHotKeys({hotkey: lambda: agent.panic(now())})
+        listener.start()
+        print(f"Tecla de pánico global: {hotkey}")
+        return listener
+    except Exception as exc:
+        print(f"AVISO: tecla de pánico global NO disponible ({exc}). Alternativa: {fallback}.", file=sys.stderr)
+        return None
+
+
 def run(agent: Agent, camera_index: int = 0, width: int = 1280, height: int = 720, preview: bool = True,
         panic_hotkey: str | None = None, video: str | None = None) -> int:  # pragma: no cover - requiere cámara
     import cv2
@@ -69,16 +93,7 @@ def run(agent: Agent, camera_index: int = 0, width: int = 1280, height: int = 72
 
     t0 = time.monotonic()
     now = lambda: (time.monotonic() - t0) * 1000.0  # noqa: E731
-    listener = None
-    if panic_hotkey:
-        try:
-            from pynput import keyboard
-
-            listener = keyboard.GlobalHotKeys({panic_hotkey: lambda: agent.panic(now())})
-            listener.start()
-            print(f"Tecla de pánico global: {panic_hotkey}")
-        except Exception as exc:
-            print(f"Sin tecla de pánico global ({exc}); usa ESC en la vista previa.", file=sys.stderr)
+    listener = start_panic_hotkey(agent, panic_hotkey, now, preview)
 
     fps, last = 0.0, time.monotonic()
     print("Agente iniciado DESARMADO. Sostén un puño 1 s para armar. Ctrl+C para salir.")

@@ -7,6 +7,7 @@ import { GESTURE_NAMES, type GestureLabel } from '../core/types';
 import { timeTogether } from '../personal/loader';
 import { Disposer, h } from '../ui/dom';
 import { handIcon, icon, SPECIAL_NAMES, specialIcon, type ICONS, type SpecialIcon } from '../ui/icons';
+import { mountHandNav } from '../ui/handNav';
 import { openModal } from '../ui/modal';
 import { penguin, type PenguinVariant } from '../ui/penguin';
 
@@ -61,6 +62,8 @@ const GUIDE_TEXT: Partial<Record<CardGesture, string>> = {
 export function hubView(root: HTMLElement, app: App): () => void {
   const d = new Disposer();
   const p = app.personal;
+  const handNav = mountHandNav(app, 'inicio');
+  d.add(handNav.dispose);
   const name = p.herName.trim();
 
   const counterMain = h('p', { class: 'counter-main' });
@@ -167,7 +170,7 @@ export function hubView(root: HTMLElement, app: App): () => void {
         : h('h1', { class: 'hub-title' }, h('span', { class: 'hub-title-name' }, 'Hola')),
       h('p', { class: 'hero-lead' }, 'Ocho pequeñas sorpresas que se abren con las manos. Pon la cámara, sonríe y juega.'),
       h('div', { class: 'counter', 'aria-live': 'off' }, h('span', { class: 'counter-dot', 'aria-hidden': 'true' }), h('div', {}, counterMain, counterSub)),
-      h('div', { class: 'row hero-actions' }, h('a', { class: 'btn btn-primary btn-glow', href: '#exp-title' }, 'Ver las sorpresas'), h('a', { class: 'btn btn-ghost', href: cardHref('secreto'), html: `${icon('letter', 18)}<span>Mensaje secreto</span>` })),
+      h('div', { class: 'row hero-actions' }, h('a', { class: 'btn btn-primary btn-glow', href: '#exp-title' }, 'Ver las sorpresas'), h('a', { class: 'btn btn-ghost', href: cardHref('secreto'), html: `${icon('letter', 18)}<span>Mensaje secreto</span>` }), handNav.button),
       originNote,
     ),
     heroArt,

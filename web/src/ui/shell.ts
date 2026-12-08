@@ -9,6 +9,7 @@ import { GESTURE_NAMES } from '../core/types';
 import type { Experience } from '../experiences/types';
 import type { PersonalContent } from '../personal/types';
 import { mountCompanion } from './companion';
+import { handCursor, mountHandCursor } from './handCursor';
 import { Disposer, h } from './dom';
 import { gestureBadge } from './gestureBadge';
 import { handIcon, icon, SPECIAL_NAMES, specialIcon } from './icons';
@@ -63,6 +64,10 @@ export function mountExperience(root: HTMLElement, exp: Experience, deps: ShellD
   const page = h('div', { class: `exp-page exp-${exp.id}`, 'data-theme': 'gift' }, stage.el, hud, topbar, legend, status);
   root.replaceChildren(page);
   d.add(mountCompanion(page, deps.engine));
+  // Cursor de mano: solo sobre la barra superior, el HUD y los avisos, y solo con la mano apuntando,
+  // para no chocar con los gestos de la experiencia (que además puede suspenderlo).
+  d.add(mountHandCursor(deps.engine, { scopes: () => [topbar, hud, status], requirePoint: true, pinchClick: false }));
+  d.add(() => handCursor.suspend(false));
 
   const setStatus = (text: string | null) => {
     status.replaceChildren();

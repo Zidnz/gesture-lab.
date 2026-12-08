@@ -49,6 +49,15 @@ def parse_args(argv=None):
     return p.parse_args(argv)
 
 
+
+def _put(frame, text, *args):
+    """cv2.putText sin acentos (las fuentes de OpenCV solo dibujan ASCII)."""
+    import cv2
+
+    from gesturelab.mp import ascii_text
+
+    cv2.putText(frame, ascii_text(str(text)), *args)
+
 def draw_overlay(frame, sess: CaptureSession, now_ms: int, hand, fps: float):
     import cv2
 
@@ -58,37 +67,37 @@ def draw_overlay(frame, sess: CaptureSession, now_ms: int, hand, fps: float):
     cv2.addWeighted(panel, 0.65, frame, 0.35, 0, frame)
     font = cv2.FONT_HERSHEY_SIMPLEX
     y = 28
-    cv2.putText(frame, f"{sess.cfg.participant} / {sess.cfg.session}", (12, y), font, 0.6, WHITE, 1, cv2.LINE_AA)
+    _put(frame, f"{sess.cfg.participant} / {sess.cfg.session}", (12, y), font, 0.6, WHITE, 1, cv2.LINE_AA)
     y += 26
     for i, lab in enumerate(LABELS):
         n = sess.counts[lab]
         sel = i == sess.label_idx
         color = ACCENT if sel else (WHITE if n < sess.cfg.target_per_class else GREY)
         bar = min(1.0, n / sess.cfg.target_per_class)
-        cv2.putText(frame, f"{i} {lab}", (12, y), font, 0.5, color, 2 if sel else 1, cv2.LINE_AA)
+        _put(frame, f"{i} {lab}", (12, y), font, 0.5, color, 2 if sel else 1, cv2.LINE_AA)
         cv2.rectangle(frame, (200, y - 11), (200 + int(70 * bar), y - 2), color, -1)
-        cv2.putText(frame, str(n), (280, y), font, 0.45, WHITE, 1, cv2.LINE_AA)
+        _put(frame, str(n), (280, y), font, 0.45, WHITE, 1, cv2.LINE_AA)
         y += 24
     y += 10
     state = {"IDLE": "listo: ESPACIO para capturar", "COUNTDOWN": "preparate", "CAPTURING": "capturando"}[sess.state]
-    cv2.putText(frame, state, (12, y), font, 0.5, WHITE, 1, cv2.LINE_AA)
+    _put(frame, state, (12, y), font, 0.5, WHITE, 1, cv2.LINE_AA)
     y += 22
-    cv2.putText(frame, "mano: " + (f"{hand.handedness} {hand.score:.2f}" if hand else "no detectada"), (12, y), font,
+    _put(frame, "mano: " + (f"{hand.handedness} {hand.score:.2f}" if hand else "no detectada"), (12, y), font,
                 0.5, WHITE if hand else WARN, 1, cv2.LINE_AA)
     y += 22
-    cv2.putText(frame, f"{fps:4.1f} fps", (12, y), font, 0.5, GREY, 1, cv2.LINE_AA)
+    _put(frame, f"{fps:4.1f} fps", (12, y), font, 0.5, GREY, 1, cv2.LINE_AA)
     if sess.message:
-        cv2.putText(frame, sess.message, (12, h - 40), font, 0.5, ACCENT, 1, cv2.LINE_AA)
-    cv2.putText(frame, "0-8 etiqueta  ESPACIO rafaga  u deshacer  q salir", (12, h - 14), font, 0.45, GREY, 1,
+        _put(frame, sess.message, (12, h - 40), font, 0.5, ACCENT, 1, cv2.LINE_AA)
+    _put(frame, "0-8 etiqueta  ESPACIO rafaga  u deshacer  q salir", (12, h - 14), font, 0.45, GREY, 1,
                 cv2.LINE_AA)
     if sess.state == "COUNTDOWN":
         secs = sess.countdown_left_ms(now_ms) / 1000
-        cv2.putText(frame, f"{secs:.1f}", (w // 2 - 40, h // 2), font, 2.5, ACCENT, 4, cv2.LINE_AA)
-        cv2.putText(frame, sess.label, (w // 2 - 80, h // 2 + 50), font, 1.0, WHITE, 2, cv2.LINE_AA)
+        _put(frame, f"{secs:.1f}", (w // 2 - 40, h // 2), font, 2.5, ACCENT, 4, cv2.LINE_AA)
+        _put(frame, sess.label, (w // 2 - 80, h // 2 + 50), font, 1.0, WHITE, 2, cv2.LINE_AA)
     elif sess.state == "CAPTURING":
         cv2.circle(frame, (w - 30, 30), 12, (40, 40, 230), -1)
         n = len(sess._burst)
-        cv2.putText(frame, f"{sess.label}  {n}/{sess.cfg.frames_per_burst}", (w // 2 - 120, 40), font, 0.9, WHITE, 2,
+        _put(frame, f"{sess.label}  {n}/{sess.cfg.frames_per_burst}", (w // 2 - 120, 40), font, 0.9, WHITE, 2,
                     cv2.LINE_AA)
 
 

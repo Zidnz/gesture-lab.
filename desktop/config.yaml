@@ -1,0 +1,57 @@
+# Configuración del agente de escritorio de gesture-lab.
+# Todos los tiempos en milisegundos; las coordenadas y velocidades, en fracciones del cuadro
+# (0 a 1) y fracciones por segundo.
+
+classifier: rules            # rules (reglas geométricas) o model (ml/export/model.json)
+model_path: ../ml/export/model.json
+profile: mouse               # perfil por defecto: mouse o presentacion
+
+smoothing:                   # suavizado de etiquetas: ventana + histéresis
+  window: 6
+  enter: 4
+  exit: 2
+
+safety:
+  arm_gesture: fist          # gesto sostenido que arma / desarma el control
+  arm_hold_ms: 1000
+  hand_lost_disarm_ms: 800   # desarma solo si la mano desaparece este tiempo
+  panic_hotkey: "<ctrl>+<alt>+x"   # tecla de pánico global (pynput): desarma y bloquea
+  panic_lock_ms: 3000
+
+profiles:
+  mouse:
+    point_gesture: point
+    click_gesture: pinch
+    scroll_gesture: peace
+    # Zona activa (en coordenadas de la vista espejo): esa parte del cuadro se estira a toda
+    # la pantalla, para no tener que llevar la mano a los bordes de la cámara.
+    active_zone: [0.2, 0.15, 0.8, 0.65]     # x0, y0, x1, y1
+    one_euro: {min_cutoff: 1.2, beta: 0.8, d_cutoff: 1.0}
+    click_cooldown_ms: 350
+    scroll_step: 0.025       # desplazamiento vertical de la mano por cada "clic" de scroll
+    scroll_invert: false
+  presentacion:
+    swipe_on_speed: 1.4      # velocidad horizontal de la muñeca que dispara el cambio
+    swipe_off_speed: 0.4     # histéresis: debe bajar de aquí para volver a disparar
+    swipe_cooldown_ms: 700
+    speed_window_ms: 120     # ventana para estimar la velocidad
+    next_key: right
+    prev_key: left
+    pause_gesture: open_palm
+    pause_hold_ms: 1500
+    pause_key: b             # "b" oscurece la pantalla en PowerPoint, Keynote y Google Slides
+
+help_signal:                 # ver ml/notebooks/03_senal_de_ayuda.ipynb
+  enabled: true
+  threshold: 0.5
+  step2_extra: [fist]        # regla permisiva: el paso 2 acepta fist_over_thumb o fist
+  smoothing_frames: 3
+  cooldown_ms: 5000
+  log_path: ~/.gesture-lab/alertas.log
+  sound: true
+  notify: true
+
+camera:
+  index: 0
+  width: 1280
+  height: 720

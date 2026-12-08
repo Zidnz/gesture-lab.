@@ -10,13 +10,15 @@
 
 - **M4** Detector de la señal de ayuda (`gesturelab/sequence.py`, máquina de estados sobre probabilidades suavizadas) y notebook 03: 300 señales, 300 casi-positivos de 5 tipos y 4 h de actividad normal simuladas. Elegida la regla permisiva (paso 2 = fist_over_thumb o fist) con umbral 0.5: detección 0.977 [IC95 0.953-0.989], 1.99 falsas alarmas/h (cota sup. 3.6). Sintéticos.
 
-## En curso
-- M5: agente de escritorio.
+- **M5** Agente de escritorio `python -m desktop`: misma interfaz Classifier (reglas o model.json con NumPy), suavizado con histéresis, perfiles mouse (One Euro + zona activa, pinza = clic, peace = scroll) y presentación (velocidad de muñeca con histéresis, palma quieta = pausa), armado con puño 1 s, desarmado por mano perdida, tecla de pánico con bloqueo, señal de ayuda con alerta local, acciones detrás de una interfaz (simuladas en pruebas). 15 pruebas. Verificado con video y pantalla virtual; **no con cámara real**.
 
-## Siguiente
-- M6 READMEs y pulido.
+## En curso
+- M6: READMEs y pulido.
 
 ## Decisiones y su porqué
+- **Desktop usa reglas por defecto**: mientras model.json esté entrenado con sintéticos, las reglas aciertan más en manos reales (4/4 vs. 3/4 en la prueba de humo).
+- **La señal de ayuda funciona aun desarmado** y, mientras está en curso, el puño no alterna el armado (evita que el paso 2 arme el control).
+- **Textos de OpenCV sin acentos** (`ascii_text`): las fuentes Hershey solo dibujan ASCII.
 - **Se guardan landmarks crudos, no normalizados.** Si la normalización cambia, no hay que recapturar.
 - **Normalización vectorizada** (`normalize_batch`) además de la versión de un ejemplo: miles de cuadros en milisegundos; ambas se prueban contra los fixtures.
 - **Generador sintético con estructura de grupos realista**: personas (proporciones, sesgos de flexión y pulgar, mano dominante, ruido) y sesiones (distancia, luz, relación de aspecto) y ráfagas con cuadros casi idénticos. Sin esa estructura no se podría demostrar la fuga de información de un split aleatorio por cuadro.

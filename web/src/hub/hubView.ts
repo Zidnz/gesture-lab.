@@ -8,6 +8,7 @@ import { timeTogether } from '../personal/loader';
 import { Disposer, h } from '../ui/dom';
 import { handIcon, icon, SPECIAL_NAMES, specialIcon, type ICONS, type SpecialIcon } from '../ui/icons';
 import { openModal } from '../ui/modal';
+import { penguin } from '../ui/penguin';
 import { href, type RouteName } from '../ui/router';
 
 const WELCOME_KEY = 'gesture-lab.welcome.v1';
@@ -16,6 +17,18 @@ type CardGesture = GestureLabel | SpecialIcon;
 const isSpecial = (g: CardGesture): g is SpecialIcon => g in SPECIAL_NAMES;
 const gestureName = (g: CardGesture) => (isSpecial(g) ? SPECIAL_NAMES[g] : GESTURE_NAMES[g]);
 const gestureArt = (g: CardGesture, size: number, title?: string) => (isSpecial(g) ? specialIcon(g, size, title) : handIcon(g, size, title));
+
+/** Degradado propio por tarjeta (dos tonos de la familia lila, rosa y dorado). */
+const CARD_TINTS: Record<string, [string, string]> = {
+  dibujar: ['#b98cff', '#f0abfc'],
+  portal: ['#8b8cff', '#c9a2ff'],
+  corazon: ['#ff8cc6', '#b98cff'],
+  secreto: ['#ffd27f', '#c9a2ff'],
+  manos: ['#ff9fb8', '#e08cff'],
+  album: ['#c9a2ff', '#8fd8ff'],
+  lluvia: ['#9cc4ff', '#d6b8ff'],
+  musica: ['#e08cff', '#ffd27f'],
+};
 
 const CARDS: { route: RouteName; title: string; text: string; icon: keyof typeof ICONS; gestures: CardGesture[] }[] = [
   { route: 'dibujar', title: 'Dibujar en el aire', text: 'Con la punta del índice, escribe y dibuja con luz sobre el video.', icon: 'brush', gestures: ['point', 'pinch', 'open_palm'] },
@@ -62,17 +75,51 @@ export function hubView(root: HTMLElement, app: App): () => void {
 
   const sim = app.replay;
   const cardHref = (r: RouteName) => (sim ? app.replayHref(r) : href(r));
-  const cards = CARDS.map((c, i) =>
-    h(
+  const cards = CARDS.map((c, i) => {
+    const [c1, c2] = CARD_TINTS[c.route] ?? ['#c9a2ff', '#ff9fd0'];
+    return h(
       'a',
-      { class: 'exp-card', href: cardHref(c.route), style: `--i:${i}` },
-      h('span', { class: 'exp-card-icon', html: icon(c.icon, 28) }),
+      { class: 'exp-card', href: cardHref(c.route), style: `--i:${i};--c1:${c1};--c2:${c2}` },
+      h('span', { class: 'exp-card-shine', 'aria-hidden': 'true' }),
+      h('span', { class: 'exp-card-peek', 'aria-hidden': 'true', html: penguin({ size: 46, wave: i % 2 === 0, bow: i % 2 === 1 }) }),
+      h('span', { class: 'exp-card-icon', html: icon(c.icon, 26) }),
       h('h3', {}, c.title),
       h('p', {}, c.text),
       h('span', { class: 'exp-card-gestures', 'aria-label': `Gestos: ${c.gestures.map(gestureName).join(', ')}` }, ...c.gestures.map((g) => h('span', { class: 'mini-hand', html: gestureArt(g, 30) }))),
-      h('span', { class: 'exp-card-go', 'aria-hidden': 'true' }, 'Abrir'),
-    ),
-  );
+      h('span', { class: 'exp-card-go', 'aria-hidden': 'true', html: `Abrir ${icon('back', 14)}` }),
+    );
+  });
+
+  const grid = h('div', { class: 'exp-grid' }, ...cards);
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (!reduced && finePointer) {
+    // Inclinación 3D sutil: el puntero dentro de la tarjeta define --rx/--ry y el brillo.
+    const onMove = (e: PointerEvent) => {
+      const card = (e.target as Element | null)?.closest<HTMLElement>('.exp-card');
+      if (!card) return;
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width;
+      const y = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--rx', `${((0.5 - y) * 8).toFixed(2)}deg`);
+      card.style.setProperty('--ry', `${((x - 0.5) * 10).toFixed(2)}deg`);
+      card.style.setProperty('--mx', `${(x * 100).toFixed(1)}%`);
+      card.style.setProperty('--my', `${(y * 100).toFixed(1)}%`);
+    };
+    const onOut = (e: PointerEvent) => {
+      const card = (e.target as Element | null)?.closest<HTMLElement>('.exp-card');
+      if (card && !card.contains(e.relatedTarget as Node | null)) {
+        card.style.removeProperty('--rx');
+        card.style.removeProperty('--ry');
+      }
+    };
+    grid.addEventListener('pointermove', onMove);
+    grid.addEventListener('pointerout', onOut);
+    d.add(() => {
+      grid.removeEventListener('pointermove', onMove);
+      grid.removeEventListener('pointerout', onOut);
+    });
+  }
 
   const guide = h(
     'ul',
@@ -88,23 +135,104 @@ export function hubView(root: HTMLElement, app: App): () => void {
   const welcomeBtn = h('button', { class: 'linklike', type: 'button' }, 'Cómo funciona la cámara');
   welcomeBtn.addEventListener('click', () => showWelcome());
 
+  const heroArt = h(
+    'div',
+    { class: 'hero-art', 'aria-hidden': 'true' },
+    h('div', { class: 'hero-art-halo' }),
+    h('div', { class: 'hero-art-float' }, h('img', { class: 'hero-penguin', src: `${import.meta.env.BASE_URL}assets/pinguino-tulipanes.webp`, alt: '', width: 879, height: 900, decoding: 'async' })),
+    h('span', { class: 'hero-orbit hero-orbit-1' }),
+    h('span', { class: 'hero-orbit hero-orbit-2' }),
+  );
+
+  const stars = h('div', { class: 'hub-stars', 'aria-hidden': 'true' });
+  for (let i = 0; i < 28; i++) {
+    // Posiciones deterministas (sin Math.random) para que las capturas sean estables.
+    const x = (i * 37.7) % 100;
+    const y = (i * 23.3 + (i % 3) * 11) % 64;
+    stars.append(h('span', { style: `left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--d:${(i % 7) * 0.6}s;--s:${1 + (i % 3)}px` }));
+  }
+
+  const hero = h(
+    'section',
+    { class: 'hub-hero' },
+    h(
+      'div',
+      { class: 'hero-copy' },
+      h('p', { class: 'eyebrow hero-eyebrow', html: `${penguin({ size: 22, bow: true })}<span>${p.fromName ? `De ${escapeHtml(p.fromName)}, con cariño` : 'Un regalo hecho a mano'}</span>` }),
+      name
+        ? h('h1', { class: 'hub-title' }, h('span', { class: 'hub-title-hola' }, 'Hola,'), ' ', h('span', { class: 'hub-title-name' }, name))
+        : h('h1', { class: 'hub-title' }, h('span', { class: 'hub-title-name' }, 'Hola')),
+      h('p', { class: 'hero-lead' }, 'Ocho pequeñas sorpresas que se abren con las manos. Pon la cámara, sonríe y juega.'),
+      h('div', { class: 'counter', 'aria-live': 'off' }, h('span', { class: 'counter-dot', 'aria-hidden': 'true' }), h('div', {}, counterMain, counterSub)),
+      h('div', { class: 'row hero-actions' }, h('a', { class: 'btn btn-primary btn-glow', href: '#exp-title' }, 'Ver las sorpresas'), h('a', { class: 'btn btn-ghost', href: cardHref('secreto'), html: `${icon('letter', 18)}<span>Mensaje secreto</span>` })),
+      originNote,
+    ),
+    heroArt,
+    h('div', { class: 'hero-walk', 'aria-hidden': 'true', html: penguin({ size: 34 }) }),
+  );
+
+  if (!reduced && finePointer) {
+    let raf = 0;
+    const onHeroMove = (e: PointerEvent) => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const r = hero.getBoundingClientRect();
+        hero.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+        hero.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+      });
+    };
+    hero.addEventListener('pointermove', onHeroMove);
+    d.add(() => {
+      hero.removeEventListener('pointermove', onHeroMove);
+      cancelAnimationFrame(raf);
+    });
+  }
+
+  // El enlace del hero baja a las tarjetas sin cambiar la ruta del hash.
+  hero.querySelector<HTMLAnchorElement>('a[href="#exp-title"]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('exp-title')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+  });
+
+  const photos = p.photos.slice(0, 12);
+  const photoSection =
+    photos.length > 0
+      ? h(
+          'section',
+          { class: 'hub-section hub-photos', 'aria-labelledby': 'photos-title' },
+          h('h2', { id: 'photos-title', class: 'section-title' }, 'Nuestras fotos'),
+          h(
+            'div',
+            { class: 'photo-marquee' },
+            h(
+              'div',
+              { class: 'photo-track', style: `--n:${photos.length}` },
+              // Se repite la tira para que el desplazamiento sea continuo; la copia no se anuncia.
+              ...[0, 1].flatMap((copy) =>
+                photos.map((src, i) =>
+                  h('figure', { class: 'photo-tile', style: `--t:${(i % 4) - 1.5}`, 'aria-hidden': copy ? 'true' : null }, h('img', { src, alt: copy ? '' : (p.captions?.[i] ?? `Foto ${i + 1}`), loading: 'lazy', decoding: 'async' })),
+                ),
+              ),
+            ),
+          ),
+          h('p', { class: 'muted small section-lead photos-lead' }, h('a', { href: cardHref('album') }, 'Abrir el álbum'), ' para verlas una por una con las manos.'),
+        )
+      : null;
+
   const page = h(
     'main',
     { class: 'hub', 'data-theme': 'gift', id: 'main' },
-    h('div', { class: 'hub-glow', 'aria-hidden': 'true' }),
-    h(
-      'section',
-      { class: 'hub-hero' },
-      h('p', { class: 'eyebrow' }, p.fromName ? `De ${p.fromName}, con cariño` : 'Un regalo hecho a mano'),
-      h('h1', { class: 'hub-title' }, name ? `Hola, ${name}` : 'Hola'),
-      h('div', { class: 'counter', 'aria-live': 'off' }, counterMain, counterSub),
-      originNote,
-    ),
-    h('section', { class: 'hub-section', 'aria-labelledby': 'exp-title' }, h('h2', { id: 'exp-title', class: 'section-title' }, 'Ocho cosas para hacer con las manos'), h('div', { class: 'exp-grid' }, ...cards)),
+    h('div', { class: 'hub-aurora', 'aria-hidden': 'true' }, h('span', { class: 'aurora-a' }), h('span', { class: 'aurora-b' }), h('span', { class: 'aurora-c' })),
+    stars,
+    hero,
+    h('section', { class: 'hub-section', 'aria-labelledby': 'exp-title' }, h('h2', { id: 'exp-title', class: 'section-title' }, 'Ocho cosas para hacer con las manos'), grid),
+    photoSection,
     h('section', { class: 'hub-section', 'aria-labelledby': 'guide-title' }, h('h2', { id: 'guide-title', class: 'section-title' }, 'Guía de gestos'), h('p', { class: 'muted section-lead' }, 'Funciona mejor con buena luz, la mano completa dentro del cuadro y a medio metro de la cámara.'), guide),
     h(
       'footer',
       { class: 'hub-foot' },
+      h('div', { class: 'foot-penguins', 'aria-hidden': 'true', html: penguin({ size: 40, wave: true }) + penguin({ size: 40, bow: true }) }),
       h('p', { html: `${icon('eye', 16)} <span>Todo el video se procesa en este dispositivo. Nada se graba ni se envía.</span>` }),
       h('nav', { class: 'row', 'aria-label': 'Más opciones' }, welcomeBtn, h('a', { href: '#/recuerdos' }, 'Cargar recuerdos'), sim ? h('a', { href: location.pathname + '#/' }, 'Usar la cámara') : h('a', { href: app.replayHref('inicio') }, 'Modo simulación'), h('a', { href: '#/lab' }, 'Laboratorio')),
     ),
@@ -135,4 +263,8 @@ function showWelcome(): void {
   const m = openModal('Antes de empezar', body, { onClose: () => localStorage.setItem(WELCOME_KEY, '1') });
   start.addEventListener('click', () => m.close());
   start.focus();
+}
+
+function escapeHtml(t: string): string {
+  return t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] ?? c);
 }

@@ -18,11 +18,12 @@
 - M4: notebooks ejecutados con salidas: `01_datos_y_pose`, `02_features_y_modelo` (incluye la comparación split aleatorio vs. agrupado: AP 0.995 vs. 0.913), `03_evaluacion_y_limites` (curva de umbral, latencias, errores, confusor de escena, sensibilidad a la ventana). Figuras en `figures/`.
 - Hallazgo de sesgo: las 12 ADL `adl-12` a `adl-23` se grabaron en un cuarto oscuro; ninguna caída. Se documenta en el notebook 03 y el README.
 
-## En curso
-- M5: demo webcam, README, más pruebas.
+- M5: `falldet/online.py` (detector en línea con búfer; una prueba verifica que da los mismos puntajes que el pipeline por lotes), `scripts/demo_webcam.py` (ventana de vista previa con esqueleto, barra de puntaje, aviso permanente de "no es dispositivo médico", alerta roja en pantalla y sonido local; modo `--headless` y `--video`), README de portafolio. 25 pruebas.
+- Demo probada sin cámara con videos del dataset en modo `--headless` (alarma en fall-01 y fall-30, ninguna en adl-01, adl-13, adl-31; son secuencias de entrenamiento del modelo final, así que solo prueba que funciona). La ventana gráfica no se pudo probar aquí (sin pantalla ni cámara); la función de dibujo se verificó sobre un lienzo sintético.
 
-## Siguiente
-- Revisión final.
+## Siguiente (lo que falta y debe hacer Omar)
+- Probar la demo con su cámara real (`python fall/scripts/demo_webcam.py`) sobre colchón, y anotar cuántas falsas alarmas da en su día normal.
+- Verificar en el artículo original de Kwolek y Kepski (2014) el número y edades de los actores.
 
 ## Decisiones y su porqué
 - **Videos de vista previa `cam0.mp4` en lugar de los zip RGB**: ~90 MB en total contra ~4.2 GB. Contienen el RGB a 320x240 (mitad derecha). Menos resolución, pero suficiente para MediaPipe tras escalar x2.

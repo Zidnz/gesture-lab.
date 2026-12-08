@@ -1,0 +1,14 @@
+# Versiones probadas con Python 3.13 (Linux, CPU)
+mediapipe==0.10.32
+opencv-python==5.0.0.93
+numpy==2.5.3
+pandas==3.0.5
+scikit-learn==1.9.1
+scipy==1.18.1
+joblib==1.6.0
+matplotlib==3.11.2
+pytest==9.1.1
+# Para ejecutar los notebooks
+jupyter==1.1.1
+nbconvert==7.17.2
+ipykernel==7.4.0

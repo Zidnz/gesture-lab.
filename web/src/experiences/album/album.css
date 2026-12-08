@@ -1,0 +1,24 @@
+/* Álbum: luz y relieve en la foto activa que siguen a la mano. */
+.album-card.is-current .album-photo {
+  position: relative;
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.25s ease-out;
+}
+.album-card.is-current .album-photo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--lx, 50%) var(--ly, 30%), rgba(255, 245, 255, 0.38), rgba(201, 162, 255, 0.12) 35%, transparent 65%);
+  mix-blend-mode: soft-light;
+  opacity: var(--light, 0);
+  transition: opacity 0.4s ease;
+}
+.album-fx {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .album-card.is-current .album-photo {
+    transform: none;
+  }
+}

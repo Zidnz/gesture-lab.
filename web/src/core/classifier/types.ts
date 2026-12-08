@@ -5,7 +5,7 @@ export interface ClassifierInput {
   /** 63 floats crudos [x0,y0,z0,...] (x, y en [0,1]). */
   landmarks: ArrayLike<number>;
   handedness: Handedness;
-  /** Ancho / alto del cuadro. Las reglas lo usan para corregir la distorsión de aspecto. */
+  /** Ancho / alto del cuadro que procesó MediaPipe (contrato v2 de normalize). */
   aspect: number;
 }
 

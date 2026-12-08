@@ -51,20 +51,12 @@ export class RuleClassifier implements Classifier {
   /** Puntaje mínimo para aceptar un gesto; por debajo se reporta "none". */
   threshold = 0.35;
 
-  private readonly corrected = new Float64Array(VEC_LEN);
   private readonly norm = new Float64Array(VEC_LEN);
   private readonly scores = new Float32Array(GESTURE_LABELS.length);
 
   features(input: ClassifierInput): HandFeatures {
-    // Corrige el aspecto: x y z de MediaPipe se miden en anchos de imagen, y en altos.
-    const a = input.aspect > 0 ? input.aspect : 1;
-    const lm = input.landmarks;
-    for (let i = 0; i < 21; i++) {
-      this.corrected[i * 3] = lm[i * 3]! * a;
-      this.corrected[i * 3 + 1] = lm[i * 3 + 1]!;
-      this.corrected[i * 3 + 2] = lm[i * 3 + 2]! * a;
-    }
-    const p = normalizeInto(this.corrected, input.handedness, this.norm);
+    // La normalización del contrato (v2) ya corrige la relación de aspecto.
+    const p = normalizeInto(input.landmarks, input.handedness, input.aspect > 0 ? input.aspect : 1, this.norm);
 
     const curl = FINGERS.map(([m, pi, d, t]) => bend(p, 0, m, pi) + bend(p, m, pi, d) + bend(p, pi, d, t)) as [number, number, number, number];
     const ext = curl.map((c) => 1 - smooth(c, 70, 150)) as [number, number, number, number];

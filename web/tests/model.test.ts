@@ -56,7 +56,7 @@ describe('ModelClassifier', () => {
     for (const label of ['open_palm', 'fist', 'peace', 'pinch'] as const) {
       const h = makeRawHand(gesturePose(label).pose, { side: 'right', wrist: [0.5, 0.7], size: 150, roll: 0, yaw: 0, pitch: 0 });
       const pts = Array.from({ length: 21 }, (_, i) => [h.landmarks[i * 3]!, h.landmarks[i * 3 + 1]!, h.landmarks[i * 3 + 2]!]);
-      const expected = reference(m, Array.from(normalize(pts, h.handedness)));
+      const expected = reference(m, Array.from(normalize(pts, h.handedness, 16 / 9)));
       const got = clf.predictProba({ landmarks: h.landmarks, handedness: h.handedness, aspect: 16 / 9 });
       expected.forEach((e, i) => expect(got[i]!).toBeCloseTo(e, 9));
       const res = clf.classify({ landmarks: h.landmarks, handedness: h.handedness, aspect: 16 / 9 });

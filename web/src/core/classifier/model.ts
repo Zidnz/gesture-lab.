@@ -88,7 +88,7 @@ export class ModelClassifier implements Classifier {
 
   /** Probabilidades crudas del modelo, en el orden de `labels` del modelo. */
   predictProba(input: ClassifierInput): Float64Array {
-    normalizeInto(input.landmarks, input.handedness, this.x);
+    normalizeInto(input.landmarks, input.handedness, input.aspect > 0 ? input.aspect : 1, this.x);
     for (let i = 0; i < VEC_LEN; i++) this.x[i] = (this.x[i]! - this.mean[i]!) * this.invScale[i]!;
     let v: Float64Array = this.x;
     for (const layer of this.layers) {

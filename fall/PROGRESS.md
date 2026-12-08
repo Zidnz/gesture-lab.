@@ -13,13 +13,16 @@
   |---|---|---|---|
   | umbrales | 27/30 | 12 | 0.10 s |
   | random forest | 27/30 | 2 | -0.10 s |
-  | gradient boosting | 27/30 | 3 | -0.17 s |
+  | gradient boosting | 26/30 | 1 | -0.17 s |
+
+- M4: notebooks ejecutados con salidas: `01_datos_y_pose`, `02_features_y_modelo` (incluye la comparación split aleatorio vs. agrupado: AP 0.995 vs. 0.913), `03_evaluacion_y_limites` (curva de umbral, latencias, errores, confusor de escena, sensibilidad a la ventana). Figuras en `figures/`.
+- Hallazgo de sesgo: las 12 ADL `adl-12` a `adl-23` se grabaron en un cuarto oscuro; ninguna caída. Se documenta en el notebook 03 y el README.
 
 ## En curso
-- M4: notebooks ejecutados.
+- M5: demo webcam, README, más pruebas.
 
 ## Siguiente
-- M5: demo webcam, README, más pruebas.
+- Revisión final.
 
 ## Decisiones y su porqué
 - **Videos de vista previa `cam0.mp4` en lugar de los zip RGB**: ~90 MB en total contra ~4.2 GB. Contienen el RGB a 320x240 (mitad derecha). Menos resolución, pero suficiente para MediaPipe tras escalar x2.
@@ -33,3 +36,5 @@
 - **Política de umbral**: el umbral más alto que logra recall >= 90 % en los folds internos. Perder una caída es peor que una falsa alarma, pero entre umbrales que cumplen el recall se toma el que menos alarmas da.
 - **Validación anidada**: elegir el umbral mirando las secuencias de prueba inflaría el resultado; por eso el umbral de cada fold externo sale de sus folds internos.
 - **Horizonte de escala 3 s -> 10 s (cambio posterior a M3)**: al graficar en el notebook 01 se vio que, con 3 s, la referencia de escala se encogía cuando la persona llevaba >3 s acostada e inflaba las medidas. Se corrigió por esa razón (no por las métricas) y se re-ejecutó todo; la tabla de arriba ya es la nueva. Antes: GB 26/30 con 5 FA, RF 27/30 con 2 FA.
+- **Rejilla de umbrales más fina cerca de 1 (cambio posterior a M3)**: el gradient boosting elegía siempre 0.95, el tope de la rejilla, señal de que la rejilla lo recortaba. Se agregaron 0.96-0.995. GB pasó de 27/30 con 3 FA a 26/30 con 1 FA.
+- **Imágenes del video fuera del repo**: los errores se revisaron localmente; en los notebooks solo hay esqueletos y gráficas.

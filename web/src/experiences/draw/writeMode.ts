@@ -123,14 +123,15 @@ export class WriteMode {
 
     this.holds = [
       new HoldDetector('open_palm', 700, () => this.space()),
-      new HoldDetector('fist', 900, () => this.backspace()),
+      // Más largo que la pausa de letra: cerrar la mano un momento para "levantar el dedo" no borra nada.
+      new HoldDetector('fist', 1600, () => this.backspace()),
       new HoldDetector('thumbs_up', 900, () => this.finish()),
     ];
     for (const hd of this.holds) this.d.add(hd.bind(engine));
     this.d.add(engine.bus.on('frame', (f) => this.onFrame(f.hands)));
     this.d.add(
       engine.bus.on('swipe', (e) => {
-        if (e.dir === 'left' && e.label !== 'point') this.backspace();
+        if (e.dir === 'left' && (e.label === 'open_palm' || e.label === 'fist')) this.backspace();
       }),
     );
 

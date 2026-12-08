@@ -51,7 +51,7 @@ export class DrawExperience implements Experience {
     { gesture: 'thumbs_up' as const, text: 'Sostén el pulgar arriba para guardar la imagen.' },
     { gesture: 'point' as const, text: 'Modo Escribir: una letra a la vez; baja el dedo o haz una pausa para que se reconozca.' },
     { gesture: 'open_palm' as const, text: 'Modo Escribir: mano abierta pone un espacio.' },
-    { gesture: 'fist' as const, text: 'Modo Escribir: puño sostenido (o deslizar a la izquierda) borra la última letra.' },
+    { gesture: 'fist' as const, text: 'Modo Escribir: puño sostenido un par de segundos (o deslizar a la izquierda) borra la última letra.' },
     { gesture: 'thumbs_up' as const, text: 'Modo Escribir: pulgar arriba termina la palabra.' },
   ];
 

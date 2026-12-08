@@ -31,7 +31,8 @@ export const MODE_CSS = `
 .draw-mode button:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 .draw-palette.is-hidden, .draw-actions.is-hidden { display: none; }
 @media (max-width: 720px) {
-  .draw-mode { top: auto; bottom: calc(max(var(--space-4), env(safe-area-inset-bottom)) + 52px); }
+  .draw-mode { right: 50%; transform: translateX(50%); }
+  .draw-palette { top: calc(${TOP} + 56px); }
 }
 `;
 
@@ -71,6 +72,7 @@ export const WRITE_CSS = `
   to { opacity: 1; transform: none; filter: none; }
 }
 .write-placeholder {
+  white-space: nowrap;
   font-family: var(--font-body);
   font-size: var(--text-lg);
   letter-spacing: 0;
@@ -169,9 +171,10 @@ export const WRITE_CSS = `
 }
 .write-phrase { z-index: 4; }
 @media (max-width: 720px) {
-  .write-line { max-width: calc(100vw - 24px); padding: var(--space-2) var(--space-4); min-height: 64px; }
+  .write-line { top: calc(${TOP} + 56px); max-width: calc(100vw - 24px); padding: var(--space-2) var(--space-4); min-height: 64px; }
+  .write-placeholder { font-size: var(--text-md); }
   .write-bubble { width: 72px; height: 72px; font-size: 2rem; }
-  .write-hint { top: calc(${TOP} + 76px); }
+  .write-hint { top: calc(${TOP} + 132px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .write-char.is-new, .write-penguin.is-on svg, .write-choices.is-open, .write-caret { animation: none; }

@@ -1,7 +1,7 @@
 /**
  * Escenario de simulación del modo Escribir: una mano escribe una palabra letra por letra
- * (índice extendido siguiendo el esqueleto conectado de cada letra, puño entre letras para que
- * se reconozca), y al final sostiene el pulgar arriba. No está registrado en core/replay: para
+ * (índice extendido siguiendo el esqueleto conectado de cada letra, mano relajada entre letras
+ * para que se reconozca), y al final sostiene el pulgar arriba. No está registrado en core/replay: para
  * usarlo con `?replay=escribir`, agregar en buildScenario (core/replay/scenarios.ts) el caso
  * `case 'escribir': return writeScenario();` e importar `writeScenario` de este archivo.
  */
@@ -39,9 +39,9 @@ export function writeScenario(word = 'OMAR'): Scenario {
   const segments: Segment[] = [{ dur: 1200, right: { g: 'fist', at: [0.5, 0.6], anchor: 'index', size: 150 } }];
   for (const ch of word) {
     const path = letterPath(ch, 0.5, 0.55, 0.32);
-    segments.push({ dur: 500, right: { g: 'fist', at: path(0), anchor: 'index', size: 150 } });
+    segments.push({ dur: 500, right: { g: 'none', at: path(0), anchor: 'index', size: 150 } });
     segments.push({ dur: 2600, right: { g: 'point', at: path, anchor: 'index', size: 150 } });
-    segments.push({ dur: 1100, right: { g: 'fist', at: path(1), anchor: 'index', size: 150 } });
+    segments.push({ dur: 1000, right: { g: 'none', at: path(1), anchor: 'index', size: 150 } });
   }
   segments.push({ dur: 1600, right: { g: 'thumbs_up', at: [0.5, 0.6], anchor: 'palm', size: 170 } });
   segments.push({ dur: 4000, right: { g: 'none', at: [0.5, 0.65], anchor: 'palm', size: 170 } });

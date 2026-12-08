@@ -1,83 +1,53 @@
 import { describe, expect, it } from 'vitest';
 import { PlayerGestures, type HandSample } from '../src/experiences/music/gestureControls';
 import { handOpenness, midiToFreq, N_NOTES, noteName, pickLeadHand, quantizeHeight, scaleMidi } from '../src/experiences/music/scale';
-import { buildQueue, parseYouTube, planStep, playerErrorText } from '../src/experiences/music/youtube';
+import { buildSongs, parseSpotifyTrack } from '../src/experiences/music/spotify';
 
-const V = 'dQw4w9WgXcQ';
-const L = 'PLx0sYbCqOb8TBPRdmBHs5Iftvv9TPboYG';
+const T = '4uLU6hMCjMI75M1A2tKUQC';
+const U = `spotify:track:${T}`;
 
-describe('parseYouTube', () => {
+describe('parseSpotifyTrack', () => {
   it.each([
-    [`https://www.youtube.com/watch?v=${V}`, { videoId: V }],
-    [`https://youtube.com/watch?v=${V}&t=42s`, { videoId: V }],
-    [`https://m.youtube.com/watch?v=${V}`, { videoId: V }],
-    [`https://music.youtube.com/watch?v=${V}&feature=share`, { videoId: V }],
-    [`https://youtu.be/${V}`, { videoId: V }],
-    [`https://youtu.be/${V}?si=abcDEF123`, { videoId: V }],
-    [`youtu.be/${V}`, { videoId: V }],
-    [`https://www.youtube.com/shorts/${V}`, { videoId: V }],
-    [`https://www.youtube.com/embed/${V}`, { videoId: V }],
-    [`https://www.youtube.com/live/${V}?feature=share`, { videoId: V }],
-    [V, { videoId: V }],
-    [`https://www.youtube.com/playlist?list=${L}`, { listId: L }],
-    [`https://www.youtube.com/watch?v=${V}&list=${L}&index=3`, { videoId: V, listId: L }],
-    [`  https://youtu.be/${V}  `, { videoId: V }],
-  ])('%s', (url, expected) => {
-    expect(parseYouTube(url)).toEqual(expected);
+    [`https://open.spotify.com/track/${T}`],
+    [`https://open.spotify.com/track/${T}?si=a1b2c3d4e5f6`],
+    [`open.spotify.com/track/${T}`],
+    [`https://open.spotify.com/intl-es/track/${T}?si=xyz`],
+    [`https://open.spotify.com/embed/track/${T}`],
+    [`spotify:track:${T}`],
+    [`  https://open.spotify.com/track/${T}  `],
+  ])('%s', (url) => {
+    expect(parseSpotifyTrack(url)).toBe(U);
   });
 
   it.each([
     '',
     'hola',
-    'https://vimeo.com/123456',
-    'https://www.youtube.com/watch?v=corto',
-    'https://www.youtube.com/@canal',
-    'https://evil.com/watch?v=dQw4w9WgXcQ',
-    'https://youtube.com.evil.com/watch?v=dQw4w9WgXcQ',
+    `https://open.spotify.com/album/${T}`,
+    `https://open.spotify.com/playlist/${T}`,
+    'https://open.spotify.com/track/corto',
+    `spotify:album:${T}`,
+    `https://open.spotify.com.evil.com/track/${T}`,
+    `https://evil.com/track/${T}`,
+    `https://www.youtube.com/watch?v=dQw4w9WgXcQ`,
     'javascript:alert(1)',
   ])('rechaza %s', (url) => {
-    expect(parseYouTube(url)).toBeNull();
-  });
-
-  it('ignora los mixes automáticos (RD...) pero conserva el video', () => {
-    expect(parseYouTube(`https://www.youtube.com/watch?v=${V}&list=RD${V}`)).toEqual({ videoId: V });
+    expect(parseSpotifyTrack(url)).toBeNull();
   });
 });
 
-describe('buildQueue y planStep', () => {
-  it('agrupa videos sueltos consecutivos y separa listas', () => {
-    const B = 'aaaaaaaaaaa';
-    const C = 'bbbbbbbbbbb';
-    const { entries, invalid } = buildQueue([`https://youtu.be/${V}`, `https://youtu.be/${B}`, `https://www.youtube.com/playlist?list=${L}`, `https://youtu.be/${C}`, 'basura', `https://youtu.be/${V}?t=1`]);
-    expect(entries).toEqual([
-      { kind: 'videos', ids: [V, B] },
-      { kind: 'list', id: L },
-      { kind: 'videos', ids: [C, V] },
+describe('buildSongs', () => {
+  it('usa los títulos en el mismo orden y "Canción N" si faltan', () => {
+    const B = 'aaaaaaaaaaaaaaaaaaaaaa';
+    const { songs, invalid } = buildSongs([`https://open.spotify.com/track/${T}`, 'basura', `spotify:track:${B}`], ['Nuestra canción', 'ignorado']);
+    expect(songs).toEqual([
+      { uri: U, title: 'Nuestra canción' },
+      { uri: `spotify:track:${B}`, title: 'Canción 2' },
     ]);
     expect(invalid).toEqual(['basura']);
   });
 
-  it('una lista con video de inicio lo recuerda', () => {
-    expect(buildQueue([`https://www.youtube.com/watch?v=${V}&list=${L}`]).entries).toEqual([{ kind: 'list', id: L, startVideo: V }]);
-  });
-
-  it('vacío no produce entradas', () => {
-    expect(buildQueue([]).entries).toEqual([]);
-    expect(buildQueue(['', '  ']).entries).toEqual([]);
-  });
-
-  it('siguiente dentro de la lista y luego al siguiente elemento, dando la vuelta', () => {
-    expect(planStep(1, { entry: 0, entries: 3, index: 0, length: 4 })).toEqual({ type: 'within' });
-    expect(planStep(1, { entry: 0, entries: 3, index: 3, length: 4 })).toEqual({ type: 'entry', entry: 1 });
-    expect(planStep(1, { entry: 2, entries: 3, index: 0, length: 1 })).toEqual({ type: 'entry', entry: 0 });
-    expect(planStep(-1, { entry: 0, entries: 3, index: 0, length: 4 })).toEqual({ type: 'entry', entry: 2 });
-    expect(planStep(-1, { entry: 1, entries: 3, index: 2, length: 4 })).toEqual({ type: 'within' });
-    expect(planStep(1, { entry: 0, entries: 1, index: 4, length: 5 })).toEqual({ type: 'entry', entry: 0 });
-  });
-
-  it('textos de error claros', () => {
-    expect(playerErrorText(150)).toMatch(/fuera de YouTube/);
-    expect(playerErrorText(999)).toMatch(/YouTube/);
+  it('sin links no hay canciones', () => {
+    expect(buildSongs([]).songs).toEqual([]);
   });
 });
 
@@ -228,5 +198,29 @@ describe('PlayerGestures', () => {
     const g = new PlayerGestures();
     const cmds = run(g, [[H('none', 0.2, 0.5, 0), H('none', 0.8, 0.5, 1)], [H('peace', 0.2, 0.5, 0), H('thumbs_up', 0.8, 0.5, 1)], [], [H('peace', 0.2, 0.5, 0)]], 5000);
     expect(cmds).toEqual([{ type: 'toggle' }, { type: 'like' }]);
+  });
+});
+
+describe('CompanionState', () => {
+  it('saluda al ver la mano, celebra, mira y se duerme a los 10 s sin mano', async () => {
+    const { CompanionState } = await import('../src/ui/companion');
+    const s = new CompanionState(0);
+    s.hands(1, 100);
+    s.tick(100);
+    expect(s.variant).toBe('wave');
+    s.tick(2000);
+    expect(s.variant).toBe('plain');
+    s.celebrate(2100);
+    s.tick(2200);
+    expect(s.variant).toBe('celebrate');
+    s.swipe('left', 2200);
+    expect(s.look).toBe('left');
+    s.tick(3200);
+    expect(s.look).toBeNull();
+    s.hands(0, 4000);
+    s.tick(9000);
+    expect(s.variant).toBe('plain');
+    s.tick(12_100);
+    expect(s.variant).toBe('sleep');
   });
 });

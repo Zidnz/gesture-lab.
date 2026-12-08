@@ -1,15 +1,15 @@
 /**
- * Música con las manos: theremín (síntesis con Web Audio) o reproductor de YouTube controlado
- * con gestos. Un selector arriba cambia de modo; cada modo monta y libera lo suyo.
+ * Música con las manos: theremín (síntesis con Web Audio) o reproductor de Spotify (nuestras
+ * canciones) controlado con gestos. Un selector arriba cambia de modo; cada modo monta y libera lo suyo.
  */
 import { Disposer, h } from '../../ui/dom';
 import type { Experience, ExperienceContext } from '../types';
 import { MUSIC_META } from './meta';
 import { ThereminMode } from './thereminMode';
-import { YouTubeMode } from './youtubeMode';
+import { SpotifyMode } from './spotifyMode';
 import './music.css';
 
-type Mode = 'theremin' | 'youtube';
+type Mode = 'theremin' | 'canciones';
 const MODE_KEY = 'gl-music-mode';
 
 export class MusicExperience implements Experience {
@@ -20,7 +20,7 @@ export class MusicExperience implements Experience {
   private d = new Disposer();
   private ctx!: ExperienceContext;
   private host!: HTMLElement;
-  private current: ThereminMode | YouTubeMode | null = null;
+  private current: ThereminMode | SpotifyMode | null = null;
   private buttons = new Map<Mode, HTMLButtonElement>();
 
   mount(ctx: ExperienceContext): void {
@@ -29,7 +29,7 @@ export class MusicExperience implements Experience {
     const tabs = h('div', { class: 'music-modes glass', role: 'group', 'aria-label': 'Modo' });
     for (const [mode, label] of [
       ['theremin', 'Theremín'],
-      ['youtube', 'YouTube'],
+      ['canciones', 'Nuestras canciones'],
     ] as const) {
       const b = h('button', { class: 'music-mode', type: 'button', 'aria-pressed': 'false' }, label);
       b.addEventListener('click', () => this.setMode(mode));
@@ -47,7 +47,7 @@ export class MusicExperience implements Experience {
     } catch {
       // Almacenamiento bloqueado: se usa el modo por defecto.
     }
-    this.setMode(saved === 'youtube' ? 'youtube' : 'theremin');
+    this.setMode(saved === 'canciones' ? 'canciones' : 'theremin');
   }
 
   private setMode(mode: Mode): void {
@@ -55,7 +55,7 @@ export class MusicExperience implements Experience {
     this.host.replaceChildren();
     for (const [m, b] of this.buttons) b.setAttribute('aria-pressed', String(m === mode));
     this.host.dataset.mode = mode;
-    this.current = mode === 'theremin' ? new ThereminMode(this.ctx) : new YouTubeMode(this.ctx);
+    this.current = mode === 'theremin' ? new ThereminMode(this.ctx) : new SpotifyMode(this.ctx);
     this.current.mount(this.host);
     try {
       sessionStorage.setItem(MODE_KEY, mode);

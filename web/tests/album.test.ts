@@ -19,9 +19,10 @@ describe('Pies de foto del álbum', () => {
   });
 
   it('la configuración conserva los pies vacíos intermedios y quita los del final', () => {
-    const cfg = sanitizeConfig({ captions: ['Uno', '', 'Tres', '', ''], phrases: ['a', '', 'b'], youtube: ['https://youtu.be/x', ''] });
+    const cfg = sanitizeConfig({ captions: ['Uno', '', 'Tres', '', ''], phrases: ['a', '', 'b'], spotify: ['spotify:track:x', ''], songTitles: ['A', '', ''] });
     expect(cfg.captions).toEqual(['Uno', '', 'Tres']);
     expect(cfg.phrases).toEqual(['a', 'b']);
-    expect(cfg.youtube).toEqual(['https://youtu.be/x']);
+    expect(cfg.spotify).toEqual(['spotify:track:x']);
+    expect(cfg.songTitles).toEqual(['A']);
   });
 });

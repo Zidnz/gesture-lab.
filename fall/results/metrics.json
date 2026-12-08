@@ -54,21 +54,24 @@
     },
     "gradient_boosting": {
       "n_falls": 30,
-      "detected": 27,
-      "recall": 0.9,
-      "false_alarms": 3,
+      "detected": 26,
+      "recall": 0.8666666666666667,
+      "false_alarms": 1,
       "normal_minutes": 4.58,
-      "fa_per_hour": 39.3,
+      "fa_per_hour": 13.1,
       "fa_per_hour_ci95": [
-        8.1,
-        114.8
+        0.3,
+        72.9
       ],
-      "adl_seqs_with_alarm": 3,
+      "adl_seqs_with_alarm": 1,
       "n_adl": 40,
       "latency_median_s": -0.17,
       "latency_p90_s": -0.02,
       "thresholds_by_fold": [
-        0.95
+        0.96,
+        0.98,
+        0.99,
+        0.995
       ]
     }
   }

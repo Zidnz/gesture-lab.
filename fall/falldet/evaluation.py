@@ -81,10 +81,17 @@ def evaluate_events(scores: dict[str, SeqScores], events: dict[str, FallEvent],
     return summary, per_seq
 
 
+def default_thresholds() -> np.ndarray:
+    """Rejilla de umbrales; más fina cerca de 1 porque el gradient boosting
+    produce probabilidades muy concentradas en los extremos."""
+    return np.round(np.unique(np.concatenate([np.linspace(0.05, 0.95, 37),
+                                              [0.96, 0.97, 0.98, 0.99, 0.995]])), 4)
+
+
 def threshold_curve(scores: dict[str, SeqScores], events: dict[str, FallEvent],
                     thresholds: np.ndarray | None = None, **kw) -> pd.DataFrame:
     if thresholds is None:
-        thresholds = np.round(np.linspace(0.05, 0.95, 37), 4)
+        thresholds = default_thresholds()
     rows = []
     for th in thresholds:
         summ, _ = evaluate_events(scores, events, th, **kw)

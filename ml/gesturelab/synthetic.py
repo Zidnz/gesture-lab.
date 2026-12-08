@@ -62,6 +62,8 @@ POSE_KEYS = ["curl", "spread", "thumb", "pinch_w", "orient"]
 # ---------------------------------------------------------------------------
 # Prototipos por clase: media y desviación de cada parámetro de pose
 # curl: flexión [índice, medio, anular, meñique]; thumb: [a°, e°, c]; orient: [guiñada°, cabeceo°, alabeo°]
+# La postura del pulgar en fist, point y peace se ajustó para reproducir las distancias pulgar-nudillos
+# medidas con MediaPipe en imágenes públicas de prueba (una por gesto): es una calibración anecdótica.
 # ---------------------------------------------------------------------------
 @dataclass(frozen=True)
 class Proto:
@@ -78,10 +80,10 @@ class Proto:
 
 PROTOS: dict[str, Proto] = {
     "open_palm": Proto(curl=(0.03, 0.03, 0.04, 0.05), curl_sd=0.04, thumb=(48, 12, 0.05), spread=(4, 0, -4, -6)),
-    "fist": Proto(curl=(0.95, 0.96, 0.96, 0.95), curl_sd=0.04, thumb=(2, 42, 0.85), orient_sd=(25, 15, 18)),
-    "point": Proto(curl=(0.03, 0.93, 0.95, 0.94), curl_sd=0.05, thumb=(2, 40, 0.75)),
+    "fist": Proto(curl=(0.95, 0.96, 0.96, 0.95), curl_sd=0.04, thumb=(38, 5, 0.95), orient_sd=(25, 15, 18)),
+    "point": Proto(curl=(0.03, 0.93, 0.95, 0.94), curl_sd=0.05, thumb=(12, 15, 0.55)),
     "pinch": Proto(curl=(0.42, 0.20, 0.22, 0.25), curl_sd=0.10, thumb=(30, 40, 0.30), pinch=1.0),
-    "peace": Proto(curl=(0.03, 0.04, 0.93, 0.93), curl_sd=0.05, thumb=(-2, 40, 0.85), spread=(9, -9, 0, 0)),
+    "peace": Proto(curl=(0.03, 0.04, 0.93, 0.93), curl_sd=0.05, thumb=(-15, 5, 0.35), spread=(9, -9, 0, 0)),
     "thumbs_up": Proto(curl=(0.95, 0.96, 0.96, 0.95), curl_sd=0.04, thumb=(80, 12, 0.02),
                        orient=(60, 0, 90), orient_sd=(18, 12, 15)),
     "palm_thumb_tucked": Proto(curl=(0.05, 0.05, 0.06, 0.07), curl_sd=0.05, thumb=(-22, 18, 0.65)),
@@ -323,7 +325,7 @@ def render(
     img = np.empty_like(world)
     img[:, :, 0] = center[:, 0:1] + s[:, None] * world[:, :, 0] * session.aspect
     img[:, :, 1] = center[:, 1:2] - s[:, None] * world[:, :, 1]
-    img[:, :, 2] = -s[:, None] * world[:, :, 2]
+    img[:, :, 2] = -s[:, None] * world[:, :, 2] * session.aspect  # z usa la escala de x
     sigma = person.noise * session.noise_mult
     img[:, :, :2] += rng.normal(0, sigma, (n, 21, 2))
     img[:, :, 2] += rng.normal(0, 1.5 * sigma, (n, 21))

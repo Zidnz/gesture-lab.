@@ -19,8 +19,10 @@ export interface PersonalConfig {
   phrases?: string[];
   /** Pie de foto opcional por foto, en el mismo orden que photos. */
   captions?: string[];
-  /** Links de YouTube (video o lista) para la música controlada con gestos. */
-  youtube?: string[];
+  /** Links de canciones de Spotify (open.spotify.com/track/... o spotify:track:...) para la música. */
+  spotify?: string[];
+  /** Títulos de las canciones, en el mismo orden que spotify. Si falta uno se muestra "Canción N". */
+  songTitles?: string[];
 }
 
 export interface PersonalContent extends PersonalConfig {

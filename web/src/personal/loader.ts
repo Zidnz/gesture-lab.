@@ -41,7 +41,8 @@ export function sanitizeConfig(raw: unknown): Omit<PersonalConfig, 'photos'> & {
     secretHint: str(r.secretHint),
     phrases: strList(r.phrases),
     captions: captionList(r.captions),
-    youtube: strList(r.youtube),
+    spotify: strList(r.spotify),
+    songTitles: captionList(r.songTitles),
   };
 }
 
@@ -86,7 +87,8 @@ export function mergeTexts<T extends ReturnType<typeof sanitizeConfig>>(base: T,
     secretHint: pick(base.secretHint ?? '', over.secretHint ?? ''),
     phrases: (over.phrases?.length ?? 0) > 0 ? over.phrases : base.phrases,
     captions: (over.captions?.length ?? 0) > 0 ? over.captions : base.captions,
-    youtube: (over.youtube?.length ?? 0) > 0 ? over.youtube : base.youtube,
+    spotify: (over.spotify?.length ?? 0) > 0 ? over.spotify : base.spotify,
+    songTitles: (over.songTitles?.length ?? 0) > 0 ? over.songTitles : base.songTitles,
   };
 }
 

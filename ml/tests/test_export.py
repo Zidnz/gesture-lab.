@@ -80,7 +80,8 @@ def test_exported_model_is_valid_and_matches_cases():
     clf = ModelClassifier(model)
     assert clf.threshold == cases["confidence_threshold"]
     for c in cases["cases"]:
-        x = normalize(c["landmarks"], c["handedness"])
+        x = normalize(c["landmarks"], c["handedness"], c["aspect"])
         np.testing.assert_allclose(x, c["features"], atol=1e-9)
         np.testing.assert_allclose(forward(model, x[None])[0], c["probabilities"], atol=cases["tolerance"])
-        assert clf.predict(c["landmarks"], c["handedness"]).label == c["label"]
+        assert clf.predict(c["landmarks"], c["handedness"], c["aspect"]).label == c["label"]
+    assert len({c["aspect"] for c in cases["cases"]}) >= 2  # casos con más de una relación de aspecto

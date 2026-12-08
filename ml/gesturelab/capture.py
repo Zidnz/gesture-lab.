@@ -15,7 +15,7 @@ from .dataset import save
 from .labels import LABELS
 from .synthetic import LANDMARK_COLS, META_COLS
 
-EXTRA_COLS = ["hand_score", "frame_w", "frame_h"]
+EXTRA_COLS = ["hand_score"]
 
 
 @dataclass
@@ -75,7 +75,7 @@ class CaptureSession:
             return
         h, w = frame_shape[:2]
         self._burst.append([self.cfg.participant, self.cfg.session, hand.handedness, int(now_ms), self.label,
-                            "", "capture", *np.asarray(hand.landmarks).reshape(63).tolist(), hand.score, w, h])
+                            "", "capture", w, h, *np.asarray(hand.landmarks).reshape(63).tolist(), hand.score])
         if len(self._burst) >= self.cfg.frames_per_burst:
             self._finish(now_ms)
 

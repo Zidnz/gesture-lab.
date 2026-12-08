@@ -15,7 +15,7 @@ PUBLIC = json.loads((Path(__file__).parent / "fixtures" / "public_hands.json").r
 
 @pytest.mark.parametrize("case", [c for c in PUBLIC if c["label"]], ids=lambda c: c["image"])
 def test_rules_on_public_real_hands(case):
-    pred = RuleClassifier().predict(case["landmarks"], case["handedness"])
+    pred = RuleClassifier().predict(case["landmarks"], case["handedness"], case["aspect"])
     assert isinstance(pred, Prediction)
     assert pred.label == case["label"]
     assert 0.5 <= pred.confidence <= 1.0

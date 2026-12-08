@@ -2,7 +2,10 @@
 
 Esquema (una fila por cuadro), igual para captura real y datos sintéticos:
 
-    participant, session, hand, timestamp_ms, label, burst_id, source, x0, y0, z0, ..., x20, y20, z20
+    participant, session, hand, timestamp_ms, label, burst_id, source, frame_w, frame_h, x0, y0, z0, ..., x20, y20, z20
+
+frame_w / frame_h son el ancho y alto del cuadro que procesó MediaPipe: la normalización
+(contrato v2) los usa para corregir la relación de aspecto.
 
 Se guardan los landmarks CRUDOS (coordenadas de MediaPipe), no los normalizados,
 para poder cambiar la normalización sin recapturar. Nunca se guardan imágenes.
@@ -52,9 +55,18 @@ def landmarks_array(df: pd.DataFrame) -> np.ndarray:
     return df[LANDMARK_COLS].to_numpy(dtype=np.float64).reshape(len(df), 21, 3)
 
 
-def features(df: pd.DataFrame) -> np.ndarray:
-    """Vector normalizado de 63 floats por cuadro (contrato de normalización)."""
-    return normalize_batch(landmarks_array(df), handedness_to_bool(df["hand"].to_numpy()))
+def aspect_array(df: pd.DataFrame) -> np.ndarray:
+    return df["frame_w"].to_numpy(dtype=np.float64) / df["frame_h"].to_numpy(dtype=np.float64)
+
+
+def features(df: pd.DataFrame, correct_aspect: bool = True) -> np.ndarray:
+    """Vector normalizado de 63 floats por cuadro (contrato de normalización v2).
+
+    correct_aspect=False reproduce la normalización v1 (sin corregir aspecto); solo se usa
+    para medir el efecto de la corrección en el notebook 02.
+    """
+    aspect = aspect_array(df) if correct_aspect else 1.0
+    return normalize_batch(landmarks_array(df), handedness_to_bool(df["hand"].to_numpy()), aspect)
 
 
 def validate(df: pd.DataFrame) -> pd.DataFrame:
@@ -70,6 +82,8 @@ def validate(df: pd.DataFrame) -> pd.DataFrame:
     unknown = sorted(set(df["label"]) - set(LABELS))
     if unknown:
         raise ValueError(f"etiquetas fuera de contracts/gestures.json: {unknown}")
+    if not ((df["frame_w"] > 0) & (df["frame_h"] > 0)).all():
+        raise ValueError("frame_w y frame_h deben ser positivos")
     if df[LANDMARK_COLS].isna().any().any():
         raise ValueError("hay landmarks vacíos (NaN)")
     handedness_to_bool(df["hand"].to_numpy())

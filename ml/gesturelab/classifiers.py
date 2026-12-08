@@ -4,7 +4,8 @@
 - ModelClassifier: carga ml/export/model.json (escalador + MLP) e infiere con NumPy.
 
 La misma interfaz existe en web/ (TypeScript): recibe landmarks + lateralidad y
-devuelve {label, confidence} con una etiqueta de contracts/gestures.json.
+devuelve {label, confidence} con una etiqueta de contracts/gestures.json. ``aspect`` es
+ancho / alto del cuadro que procesó MediaPipe (contrato de normalización v2).
 """
 from __future__ import annotations
 
@@ -28,7 +29,7 @@ class Prediction:
 
 
 class Classifier(Protocol):
-    def predict(self, landmarks: Sequence[Sequence[float]], handedness: str) -> Prediction: ...
+    def predict(self, landmarks: Sequence[Sequence[float]], handedness: str, aspect: float = 1.0) -> Prediction: ...
 
 
 # ---------------------------------------------------------------------------
@@ -44,7 +45,7 @@ class RuleThresholds:
     extended_ratio: float = 1.15  # |punta - muñeca| / |PIP - muñeca| para considerar el dedo extendido
     curled_ratio: float = 0.95  # por debajo, el dedo está flexionado
     pinch_dist: float = 0.28  # distancia punta pulgar - punta índice (en unidades de palma)
-    thumb_up_dist: float = 0.70  # en puño, pulgar claramente separado: pulgar arriba
+    thumb_up_dist: float = 1.0  # en puño, punta del pulgar lejos del nudillo del anular: pulgar arriba
 
 
 def rule_geometry(x: np.ndarray) -> dict[str, np.ndarray]:
@@ -66,8 +67,8 @@ class RuleClassifier:
     def __init__(self, thresholds: RuleThresholds | None = None):
         self.t = thresholds or RuleThresholds()
 
-    def predict(self, landmarks, handedness: str) -> Prediction:
-        lab, conf = self.predict_features(normalize(landmarks, handedness)[None])
+    def predict(self, landmarks, handedness: str, aspect: float = 1.0) -> Prediction:
+        lab, conf = self.predict_features(normalize(landmarks, handedness, aspect)[None])
         return Prediction(str(lab[0]), float(conf[0]))
 
     def predict_features(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
@@ -89,8 +90,8 @@ class RuleClassifier:
         rest = ~pinch
         labels[rest & all_ext & thumb_tucked] = "palm_thumb_tucked"
         labels[rest & all_ext & ~thumb_tucked] = "open_palm"
-        labels[rest & all_curl & (g["thumb_index_mcp"] > t.thumb_up_dist)] = "thumbs_up"
-        fist_like = rest & all_curl & (g["thumb_index_mcp"] <= t.thumb_up_dist)
+        labels[rest & all_curl & (g["thumb_ring_mcp"] > t.thumb_up_dist)] = "thumbs_up"
+        fist_like = rest & all_curl & (g["thumb_ring_mcp"] <= t.thumb_up_dist)
         labels[fist_like & thumb_tucked] = "fist_over_thumb"
         labels[fist_like & ~thumb_tucked] = "fist"
         labels[rest & ext[:, 0] & curl[:, 1] & curl[:, 2] & curl[:, 3]] = "point"
@@ -149,8 +150,8 @@ class ModelClassifier:
     def predict_proba_features(self, x: np.ndarray) -> np.ndarray:
         return forward(self.model, np.atleast_2d(x))
 
-    def predict_proba(self, landmarks: np.ndarray, is_left: np.ndarray) -> np.ndarray:
-        return self.predict_proba_features(normalize_batch(landmarks, is_left))
+    def predict_proba(self, landmarks: np.ndarray, is_left: np.ndarray, aspect=1.0) -> np.ndarray:
+        return self.predict_proba_features(normalize_batch(landmarks, is_left, aspect))
 
     def decide(self, proba: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         idx = proba.argmax(axis=1)
@@ -162,6 +163,6 @@ class ModelClassifier:
     def predict_features(self, x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         return self.decide(self.predict_proba_features(x))
 
-    def predict(self, landmarks, handedness: str) -> Prediction:
-        lab, conf = self.predict_features(normalize(landmarks, handedness)[None])
+    def predict(self, landmarks, handedness: str, aspect: float = 1.0) -> Prediction:
+        lab, conf = self.predict_features(normalize(landmarks, handedness, aspect)[None])
         return Prediction(str(lab[0]), float(conf[0]))

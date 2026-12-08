@@ -88,12 +88,36 @@ def test_left_hand_normalizes_like_right():
     r = render(pose, person, session, np.random.default_rng(1), center=center, is_left=np.zeros(4, bool))
     l = render(pose, person, session, np.random.default_rng(1), center=center, is_left=np.ones(4, bool))
     for i in range(4):
-        np.testing.assert_allclose(normalize(r[i], "Right"), normalize(l[i], "Left"), atol=1e-9)
+        np.testing.assert_allclose(normalize(r[i], "Right", session.aspect), normalize(l[i], "Left", session.aspect),
+                                   atol=1e-9)
+
+
+def test_aspect_correction_makes_resolution_irrelevant():
+    """La misma pose renderizada a 4:3 y a 16:9 da el mismo vector solo si se corrige el aspecto."""
+    rng = np.random.default_rng(8)
+    person = Person.sample("p", rng)
+    person.noise = 0.0
+    pose = sample_pose("point", 3, rng, person, Session.sample("s", rng))
+    out = {}
+    for w, h in [(640, 480), (1280, 720)]:
+        sess = Session(sid="s", hand_scale=0.2, noise_mult=1.0, aspect=w / h, frame=(w, h))
+        lm = render(pose, person, sess, np.random.default_rng(0), center=np.tile([0.5, 0.5], (3, 1)))
+        out[(w, h)] = (lm, w / h)
+    (a, ra), (b, rb) = out.values()
+    for i in range(3):
+        np.testing.assert_allclose(normalize(a[i], "Right", ra), normalize(b[i], "Right", rb), atol=1e-9)
+        assert np.abs(normalize(a[i], "Right") - normalize(b[i], "Right")).max() > 0.05
+
+
+def test_frame_columns(small):
+    assert set(zip(small["frame_w"], small["frame_h"])) <= {(640, 480), (1280, 720)}
 
 
 def test_stream_labels_and_timing():
     rng = np.random.default_rng(2)
-    lm, labels, t = simulate_stream([("open_palm", 500), ("fist", 1000)], rng, fps=30)
+    st = simulate_stream([("open_palm", 500), ("fist", 1000)], rng, fps=30)
+    lm, labels, t = st
+    assert st.aspect in (4 / 3, 16 / 9) and st.handedness == "Right"
     assert lm.shape == (len(labels), 21, 3)
     assert labels[0] == "open_palm" and labels[-1] == "fist"
     assert NONE in labels  # la transición se etiqueta como "none"

@@ -1,5 +1,5 @@
 {
- "description": "Landmarks (no im\u00e1genes) extra\u00eddos con MediaPipe HandLandmarker (vista espejo, como en capture.py) de im\u00e1genes p\u00fablicas de prueba de MediaPipe en storage.googleapis.com (mediapipe-assets: thumb_up.jpg, victory.jpg, fist.jpg, pointing_up.jpg; mediapipe-tasks: woman_hands.jpg). Sirven como prueba de humo con manos reales: son 6 manos, no un dataset.",
+ "description": "Landmarks (no im\u00e1genes) extra\u00eddos con MediaPipe HandLandmarker (vista espejo, como en capture.py) de im\u00e1genes p\u00fablicas de prueba de MediaPipe en storage.googleapis.com (mediapipe-assets: thumb_up.jpg, victory.jpg, fist.jpg, pointing_up.jpg; mediapipe-tasks: woman_hands.jpg). Sirven como prueba de humo con manos reales: son 6 manos, no un dataset. 'aspect' = ancho / alto de la imagen (normalizaci\u00f3n v2).",
  "cases": [
   {
    "image": "thumb_up",
@@ -113,7 +113,10 @@
      0.677419,
      -0.017073
     ]
-   ]
+   ],
+   "frame_w": 382,
+   "frame_h": 406,
+   "aspect": 0.9408866995073891
   },
   {
    "image": "victory",
@@ -227,7 +230,10 @@
      0.609264,
      -0.107251
     ]
-   ]
+   ],
+   "frame_w": 342,
+   "frame_h": 362,
+   "aspect": 0.9447513812154696
   },
   {
    "image": "fist",
@@ -341,7 +347,10 @@
      0.424041,
      -0.055489
     ]
-   ]
+   ],
+   "frame_w": 358,
+   "frame_h": 354,
+   "aspect": 1.0112994350282485
   },
   {
    "image": "pointing_up",
@@ -455,7 +464,10 @@
      0.612277,
      -0.077489
     ]
-   ]
+   ],
+   "frame_w": 358,
+   "frame_h": 376,
+   "aspect": 0.9521276595744681
   },
   {
    "image": "woman_hands",
@@ -569,7 +581,10 @@
      0.652079,
      -0.072118
     ]
-   ]
+   ],
+   "frame_w": 640,
+   "frame_h": 960,
+   "aspect": 0.6666666666666666
   },
   {
    "image": "woman_hands",
@@ -683,7 +698,10 @@
      0.343214,
      -0.041122
     ]
-   ]
+   ],
+   "frame_w": 640,
+   "frame_h": 960,
+   "aspect": 0.6666666666666666
   }
  ]
 }

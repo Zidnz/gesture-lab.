@@ -19,7 +19,7 @@ sys.path.insert(0, str(ML))
 import numpy as np  # noqa: E402
 
 from gesturelab.classifiers import ModelClassifier, forward, softmax  # noqa: E402
-from gesturelab.dataset import landmarks_array, load_dataset  # noqa: E402
+from gesturelab.dataset import aspect_array, landmarks_array, load_dataset  # noqa: E402
 from gesturelab.labels import LABELS  # noqa: E402
 from gesturelab.modeling import export_dict, validate_model_dict  # noqa: E402
 from gesturelab.normalize import normalize  # noqa: E402
@@ -40,15 +40,17 @@ def build_cases(model: dict, report: dict, seed: int, per_label: int = 2) -> dic
             if len(cand):
                 idx += rng.choice(cand, size=min(per_label // 2 or 1, len(cand)), replace=False).tolist()
     lms = landmarks_array(df.iloc[idx])
+    aspects = aspect_array(df.iloc[idx])
     clf = ModelClassifier(model)
     cases = []
-    for i, lm in zip(idx, lms):
+    for i, lm, aspect in zip(idx, lms, aspects):
         hand = df["hand"].iat[i]
-        x = normalize(lm, hand)
+        x = normalize(lm, hand, aspect)
         proba = forward(model, x[None])[0]
-        pred = clf.predict(lm, hand)
+        pred = clf.predict(lm, hand, aspect)
         cases.append({
             "handedness": hand,
+            "aspect": float(aspect),
             "landmarks": lm.tolist(),
             "features": x.tolist(),
             "probabilities": proba.tolist(),
@@ -60,11 +62,11 @@ def build_cases(model: dict, report: dict, seed: int, per_label: int = 2) -> dic
     x = normalize(deg, "Right")
     proba = forward(model, x[None])[0]
     pred = clf.predict(deg, "Right")
-    cases.append({"handedness": "Right", "landmarks": deg, "features": x.tolist(), "probabilities": proba.tolist(),
+    cases.append({"handedness": "Right", "aspect": 1.0, "landmarks": deg, "features": x.tolist(), "probabilities": proba.tolist(),
                   "label": pred.label, "confidence": pred.confidence, "true_label": None})
     return {
         "description": "Casos dorados de inferencia de ml/export/model.json. Para cada caso: normalize(landmarks, "
-                       "handedness) debe dar 'features' y la inferencia debe dar 'probabilities' (orden de "
+                       "handedness, aspect) debe dar 'features' y la inferencia debe dar 'probabilities' (orden de "
                        "model.labels); 'label' aplica el umbral metadata.confidence_threshold (debajo -> none).",
         "tolerance": 1e-6,
         "model_labels": model["labels"],

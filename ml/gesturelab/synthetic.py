@@ -125,7 +125,8 @@ class Session:
     sid: str
     hand_scale: float  # tamaño de la mano en la imagen (muñeca -> nudillo medio, fracción del alto)
     noise_mult: float  # iluminación: más ruido con poca luz
-    aspect: float  # alto / ancho del cuadro
+    aspect: float  # ancho / alto del cuadro (4/3 o 16/9)
+    frame: tuple = (1280, 720)  # resolución simulada (ancho, alto)
     orient_shift: np.ndarray = field(default_factory=lambda: np.zeros(3))
 
     @classmethod
@@ -134,9 +135,17 @@ class Session:
             sid=sid,
             hand_scale=float(rng.uniform(0.10, 0.30)),
             noise_mult=float(rng.uniform(1.0, 2.5)),
-            aspect=float(rng.choice([0.75, 0.5625])),
             orient_shift=rng.normal(0.0, 5.0, 3),
+            **_frame(rng),
         )
+
+
+FRAMES = [(640, 480), (1280, 720)]  # 4:3 y 16:9, las resoluciones de webcam más comunes
+
+
+def _frame(rng: np.random.Generator) -> dict:
+    w, h = FRAMES[int(rng.integers(len(FRAMES)))]
+    return {"aspect": w / h, "frame": (w, h)}
 
 
 # ---------------------------------------------------------------------------
@@ -323,12 +332,16 @@ def render(
     if center is None:
         center = np.column_stack([rng.uniform(0.3, 0.7, n), rng.uniform(0.35, 0.75, n)])
     img = np.empty_like(world)
-    img[:, :, 0] = center[:, 0:1] + s[:, None] * world[:, :, 0] * session.aspect
+    # MediaPipe mide x en anchos e y en altos (z aproximadamente en la escala de x):
+    # en unidades de alto, x y z se dividen entre aspect = ancho / alto.
+    img[:, :, 0] = center[:, 0:1] + s[:, None] * world[:, :, 0] / session.aspect
     img[:, :, 1] = center[:, 1:2] - s[:, None] * world[:, :, 1]
-    img[:, :, 2] = -s[:, None] * world[:, :, 2] * session.aspect  # z usa la escala de x
+    img[:, :, 2] = -s[:, None] * world[:, :, 2] / session.aspect
+    # Ruido isotrópico en píxeles: en coordenadas normalizadas, x (y z) se divide entre aspect.
     sigma = person.noise * session.noise_mult
-    img[:, :, :2] += rng.normal(0, sigma, (n, 21, 2))
-    img[:, :, 2] += rng.normal(0, 1.5 * sigma, (n, 21))
+    img[:, :, 0] += rng.normal(0, sigma, (n, 21)) / session.aspect
+    img[:, :, 1] += rng.normal(0, sigma, (n, 21))
+    img[:, :, 2] += rng.normal(0, 1.5 * sigma, (n, 21)) / session.aspect
     img[:, :, 2] -= img[:, 0:1, 2]  # MediaPipe: z relativo a la muñeca
     if is_left is not None:
         img[is_left, :, 0] = 1.0 - img[is_left, :, 0]
@@ -339,7 +352,7 @@ def render(
 # Dataset de cuadros por ráfagas
 # ---------------------------------------------------------------------------
 LANDMARK_COLS = [f"{c}{i}" for i in range(21) for c in ("x", "y", "z")]
-META_COLS = ["participant", "session", "hand", "timestamp_ms", "label", "burst_id", "source"]
+META_COLS = ["participant", "session", "hand", "timestamp_ms", "label", "burst_id", "source", "frame_w", "frame_h"]
 
 
 def _drift(n: int, rng: np.random.Generator, sd: float, shape_tail: tuple = ()) -> np.ndarray:
@@ -359,8 +372,14 @@ def make_dataset(
     fps: float = 30.0,
     seed: int = 0,
     labels: list[str] | None = None,
+    force_frame: tuple[int, int] | None = None,
 ) -> pd.DataFrame:
-    """Dataset sintético con el mismo esquema que la captura real (ver dataset.py)."""
+    """Dataset sintético con el mismo esquema que la captura real (ver dataset.py).
+
+    force_frame=(ancho, alto) fija la resolución de todas las sesiones sin alterar el resto del
+    muestreo: con la misma semilla se obtienen exactamente las mismas poses y el mismo ruido
+    vistos con otra cámara (útil para aislar el efecto de la relación de aspecto).
+    """
     rng = np.random.default_rng(seed)
     labels = labels or LABELS
     rows = []
@@ -370,6 +389,8 @@ def make_dataset(
         person = Person.sample(f"S{pi:02d}", rng)
         for si in range(sessions_per_participant):
             session = Session.sample(f"{person.pid}-s{si + 1}", rng)
+            if force_frame is not None:
+                session.frame, session.aspect = tuple(force_frame), force_frame[0] / force_frame[1]
             t = t0 + pi * 10_000_000 + si * 1_000_000
             for label in labels:
                 for _ in range(bursts_per_class):
@@ -394,6 +415,8 @@ def make_dataset(
                     df.insert(4, "label", label)
                     df.insert(5, "burst_id", f"b{burst:05d}")
                     df.insert(6, "source", "synthetic")
+                    df.insert(7, "frame_w", session.frame[0])
+                    df.insert(8, "frame_h", session.frame[1])
                     rows.append(df)
                     burst += 1
     return pd.concat(rows, ignore_index=True)
@@ -402,6 +425,18 @@ def make_dataset(
 # ---------------------------------------------------------------------------
 # Secuencias continuas (para la señal de ayuda y para el agente de escritorio)
 # ---------------------------------------------------------------------------
+@dataclass
+class Stream:
+    landmarks: np.ndarray
+    labels: np.ndarray
+    times_ms: np.ndarray
+    aspect: float
+    handedness: str
+
+    def __iter__(self):  # permite: lm, labels, t = simulate_stream(...)
+        return iter((self.landmarks, self.labels, self.times_ms))
+
+
 def simulate_stream(
     script: list[tuple[str, float]],
     rng: np.random.Generator,
@@ -411,11 +446,12 @@ def simulate_stream(
     transition_ms: float | tuple[float, float] = (150.0, 400.0),
     is_left: bool = False,
     hand_center: tuple[float, float] | None = None,
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+) -> "Stream":
     """Genera un flujo continuo de cuadros a partir de un guion [(etiqueta, duración_ms), ...].
 
     Entre segmentos hay una transición suave (interpolación de pose); esos cuadros
-    se etiquetan "none". Devuelve (landmarks (N,21,3), etiquetas (N,), tiempos_ms (N,)).
+    se etiquetan "none". Devuelve un Stream con landmarks (N,21,3), etiquetas (N,), tiempos_ms (N,)
+    y el aspect (ancho / alto) del cuadro simulado.
     """
     person = person or Person.sample("stream", rng)
     session = session or Session.sample("stream-s1", rng)
@@ -442,4 +478,4 @@ def simulate_stream(
     center = c0 + _drift(n, rng, 0.0015, (2,))
     lm = render(pose, person, session, rng, center=center, is_left=np.full(n, is_left))
     times = np.round(np.arange(n) * 1000.0 / fps).astype(np.int64)
-    return lm, np.array(labels), times
+    return Stream(lm, np.array(labels), times, session.aspect, "Left" if is_left else "Right")

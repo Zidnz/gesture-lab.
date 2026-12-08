@@ -10,13 +10,16 @@ import { icon } from '../../ui/icons';
 import type { Experience, ExperienceContext } from '../types';
 import { invert, isConvex, orderQuad, quadArea, squareToQuad, type Pt } from './homography';
 
-type Content = { kind: 'photo'; index: number } | { kind: 'filter'; mode: 1 | 2 | 3; name: string };
+type Content = { kind: 'photo'; index: number } | { kind: 'filter'; mode: 1 | 2 | 3 | 4; name: string };
 
 const FILTERS: Content[] = [
   { kind: 'filter', mode: 1, name: 'Mapa térmico' },
   { kind: 'filter', mode: 2, name: 'Pixelado' },
   { kind: 'filter', mode: 3, name: 'Duotono rosa' },
 ];
+/** Filtro sorpresa: aparece al aplaudir (también está al final de la lista). */
+const SURPRISE: Content = { kind: 'filter', mode: 4, name: 'Sorpresa: sueño lila' };
+const MAX_SPARKS = 90;
 
 const VERT = `
 attribute vec2 a_pos;
@@ -41,6 +44,7 @@ uniform float u_modeA;     // 0 foto, 1 térmico, 2 pixelado, 3 duotono
 uniform float u_modeB;
 uniform float u_mix;       // transición A -> B
 uniform vec3 u_glow;
+uniform float u_flash;     // destello al abrir o cambiar (0..1)
 
 vec2 videoUV(vec2 css) {
   vec2 n = (css - u_cover.xy) / u_cover.zw;
@@ -79,6 +83,17 @@ vec3 content(float mode, sampler2D photo, vec2 scale, vec2 uv, vec2 css) {
     float edge = step(0.08, f.x) * step(0.08, f.y);
     return c * (0.75 + 0.25 * edge);
   }
+  if (mode > 3.5) {
+    // Sueño lila: imagen ondulada y posterizada en bandas lila que se mueven.
+    vec2 w = css + vec2(sin(css.y * 0.035 + u_time * 2.6), cos(css.x * 0.03 + u_time * 2.1)) * 9.0;
+    float lw = luma(texture2D(u_video, videoUV(w)).rgb);
+    float band = floor(lw * 5.0) / 5.0;
+    float sh = 0.5 + 0.5 * sin(band * 9.0 + u_time * 1.8 + (uv.x + uv.y) * 4.0);
+    vec3 deep = vec3(0.22, 0.10, 0.42);
+    vec3 lila = vec3(0.79, 0.64, 1.0);
+    vec3 blush = vec3(1.0, 0.75, 0.88);
+    return mix(mix(deep, lila, band), blush, sh * band * 0.6);
+  }
   float l = luma(texture2D(u_video, videoUV(css)).rgb);
   vec3 dark = vec3(0.16, 0.04, 0.20);
   vec3 pink = vec3(1.0, 0.48, 0.66);
@@ -103,6 +118,9 @@ void main() {
     // Viñeta suave dentro del marco.
     col *= 0.82 + 0.18 * smoothstep(0.0, 0.18, d);
     col += u_glow * glow * 0.9;
+    // Destello que sale del centro y se desvanece.
+    float rc = length(uv - 0.5);
+    col = mix(col, vec3(1.0, 0.94, 1.0), u_flash * smoothstep(0.75, 0.0, rc - (1.0 - u_flash) * 0.4));
     gl_FragColor = vec4(col * u_open, u_open);
   } else {
     // Solo cerca del marco: la homografía extendida produciría rayos lejos de las esquinas.
@@ -122,6 +140,7 @@ export class PortalExperience implements Experience {
     { gesture: 'point' as const, text: 'Con las dos manos haz una L (índice arriba, pulgar abierto): las puntas de pulgares e índices son las esquinas del marco.' },
     { gesture: 'peace' as const, text: 'Haz la señal de paz para cambiar de foto o de filtro.' },
     { gesture: 'open_palm' as const, special: 'swipe' as const, text: 'También puedes deslizar una mano a un lado para cambiar.' },
+    { gesture: 'open_palm' as const, special: 'clap' as const, text: 'Aplaude para un filtro sorpresa.' },
   ];
 
   private d = new Disposer();
@@ -148,7 +167,7 @@ export class PortalExperience implements Experience {
     const U = (n: string) => gl.getUniformLocation(prog, n);
     const u = {
       res: U('u_res'), dpr: U('u_dpr'), hinv: U('u_hinv'), open: U('u_open'), time: U('u_time'), cover: U('u_cover'), mirror: U('u_mirror'),
-      video: U('u_video'), photoA: U('u_photoA'), photoB: U('u_photoB'), scaleA: U('u_scaleA'), scaleB: U('u_scaleB'), modeA: U('u_modeA'), modeB: U('u_modeB'), mix: U('u_mix'), glow: U('u_glow'),
+      video: U('u_video'), photoA: U('u_photoA'), photoB: U('u_photoB'), scaleA: U('u_scaleA'), scaleB: U('u_scaleB'), modeA: U('u_modeA'), modeB: U('u_modeB'), mix: U('u_mix'), glow: U('u_glow'), flash: U('u_flash'),
     };
     gl.uniform1i(u.video, 0);
     gl.uniform1i(u.photoA, 1);
@@ -189,14 +208,19 @@ export class PortalExperience implements Experience {
       if (i < nPhotos) contents.push({ kind: 'photo', index: i });
       if (i < FILTERS.length) contents.push(FILTERS[i]!);
     }
+    contents.push(SURPRISE);
+    const surpriseIdx = contents.length - 1;
+    let flash = 0;
     let cur = 0;
     let prev = 0;
     let mixT = 1;
     const caption = h('div', { class: 'portal-caption glass', role: 'status', 'aria-live': 'polite' });
     const describe = (c: Content) => (c.kind === 'photo' ? `Foto ${c.index + 1} de ${nPhotos}` : `Filtro: ${c.name}`);
-    const go = (delta: number) => {
+    const go = (delta: number) => goTo(cur + delta);
+    const goTo = (idx: number) => {
       prev = cur;
-      cur = (cur + delta + contents.length) % contents.length;
+      cur = (idx + contents.length) % contents.length;
+      flash = Math.max(flash, 0.55);
       mixT = prefersReducedMotion() ? 1 : 0;
       const c = contents[cur]!;
       if (c.kind === 'photo') {
@@ -227,6 +251,19 @@ export class PortalExperience implements Experience {
         if (e.label === 'peace') go(1);
       }),
     );
+    // Aplauso: filtro sorpresa (o de vuelta a la foto donde estaba) con un destello fuerte.
+    let beforeSurprise = 0;
+    this.d.add(
+      engine.bus.on('clap', () => {
+        if (cur === surpriseIdx) goTo(beforeSurprise);
+        else {
+          beforeSurprise = cur;
+          goTo(surpriseIdx);
+        }
+        flash = 1;
+        burst = 40;
+      }),
+    );
     // Deslizar también cambia de contenido: a la izquierda el siguiente, a la derecha el anterior.
     this.d.add(
       engine.bus.on('swipe', (e) => {
@@ -234,6 +271,36 @@ export class PortalExperience implements Experience {
         else if (e.dir === 'right') go(-1);
       }),
     );
+
+    // Chispas lila que salen del borde del marco (canvas 2D, arreglo fijo reutilizado).
+    const sparksCanvas = stage.createLayer('portal-sparks');
+    const sctx = sparksCanvas.getContext('2d')!;
+    this.d.add(() => sparksCanvas.remove());
+    const sparks = Array.from({ length: MAX_SPARKS }, () => ({ x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, r: 2, hue: 0 }));
+    let sparkCursor = 0;
+    let burst = 0;
+    const reduced = prefersReducedMotion();
+    const spawnSpark = (qs: Pt[], cx: number, cy: number, speed: number) => {
+      const s = sparks[sparkCursor]!;
+      sparkCursor = (sparkCursor + 1) % MAX_SPARKS;
+      const e = Math.floor(Math.random() * 4);
+      const a = qs[e]!;
+      const b = qs[(e + 1) % 4]!;
+      const t = Math.random();
+      s.x = a[0] + (b[0] - a[0]) * t;
+      s.y = a[1] + (b[1] - a[1]) * t;
+      const dx = s.x - cx;
+      const dy = s.y - cy;
+      const l = Math.hypot(dx, dy) || 1;
+      const v = speed * (0.5 + Math.random());
+      s.vx = (dx / l) * v + (Math.random() - 0.5) * 30;
+      s.vy = (dy / l) * v + (Math.random() - 0.5) * 30 - 20;
+      s.max = 0.6 + Math.random() * 0.7;
+      s.life = s.max;
+      s.r = 1.2 + Math.random() * 2.4;
+      s.hue = Math.random();
+    };
+    let wasOpen = false;
 
     let open = 0;
     let quad: Pt[] | null = null;
@@ -263,6 +330,36 @@ export class PortalExperience implements Experience {
       if (open < 0.002) open = 0;
       hint.classList.toggle('is-hidden', open > 0.3);
       mixT = Math.min(1, mixT + dt * 2.2);
+      flash = Math.max(0, flash - dt * 2.4);
+      // Destello al abrir el portal.
+      if (open > 0.5 && !wasOpen) {
+        wasOpen = true;
+        flash = 1;
+        burst = 50;
+      } else if (open < 0.1) wasOpen = false;
+
+      // Chispas: se mueven siempre; nacen solo con el portal abierto.
+      if (sparksCanvas.width !== Math.round(stage.width * stage.dpr)) stage.sizeCanvas(sparksCanvas);
+      sctx.setTransform(1, 0, 0, 1, 0, 0);
+      sctx.clearRect(0, 0, sparksCanvas.width, sparksCanvas.height);
+      if (!reduced) {
+        sctx.setTransform(stage.dpr, 0, 0, stage.dpr, 0, 0);
+        sctx.globalCompositeOperation = 'lighter';
+        for (const sp of sparks) {
+          if (sp.life <= 0) continue;
+          sp.life -= dt;
+          sp.vx *= Math.exp(-dt * 1.5);
+          sp.vy = sp.vy * Math.exp(-dt * 1.5) - 12 * dt;
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          const k = Math.max(0, sp.life / sp.max);
+          sctx.fillStyle = sp.hue < 0.65 ? `rgba(201,162,255,${(k * 0.9).toFixed(3)})` : `rgba(255,190,225,${(k * 0.9).toFixed(3)})`;
+          sctx.beginPath();
+          sctx.arc(sp.x, sp.y, sp.r * (0.5 + k * 0.5), 0, Math.PI * 2);
+          sctx.fill();
+        }
+        sctx.globalCompositeOperation = 'source-over';
+      }
 
       gl.viewport(0, 0, this.canvas.width, this.canvas.height);
       gl.clearColor(0, 0, 0, 0);
@@ -274,6 +371,15 @@ export class PortalExperience implements Experience {
       const cx = (quad[0]![0] + quad[1]![0] + quad[2]![0] + quad[3]![0]) / 4;
       const cy = (quad[0]![1] + quad[1]![1] + quad[2]![1] + quad[3]![1]) / 4;
       const qs = quad.map(([x, y]) => [cx + (x - cx) * e, cy + (y - cy) * e] as Pt);
+      if (!reduced && open > 0.2) {
+        const n = burst > 0 ? 6 : Math.random() < dt * 26 ? 1 : 0;
+        burst = Math.max(0, burst - n);
+        for (let k = 0; k < n; k++) spawnSpark(qs, cx, cy, burst > 0 ? 140 : 45);
+      }
+      // El brillo del borde oscila entre rosa y lila.
+      const gm = 0.5 + 0.5 * Math.sin(now / 900);
+      gl.uniform3f(u.glow, 1.0 - gm * 0.21, 0.48 + gm * 0.16, 0.66 + gm * 0.34);
+      gl.uniform1f(u.flash, reduced ? 0 : flash);
       const H = squareToQuad(qs[0]!, qs[1]!, qs[2]!, qs[3]!);
       const Hi = invert(H);
       // WebGL espera mat3 en orden de columnas.

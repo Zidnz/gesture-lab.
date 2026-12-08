@@ -8,6 +8,8 @@ import { pickPhrase } from '../../personal/phrases';
 import { Disposer, h, prefersReducedMotion } from '../../ui/dom';
 import { icon, specialIcon } from '../../ui/icons';
 import { Fireworks } from '../fx/fireworks';
+import { penguin } from '../../ui/penguin';
+import './hands.css';
 import { PhraseBanner } from '../fx/phrase';
 import { HANDS_META } from '../metas';
 import type { Experience, ExperienceContext } from '../types';
@@ -42,8 +44,22 @@ export class HandsExperience implements Experience {
     const fireBtn = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', html: `${icon('sparkle', 16)}<span>Fuegos artificiales</span>` });
     const heartBtn = h('button', { class: 'btn btn-primary btn-sm', type: 'button', html: `${icon('heart', 16)}<span>Hacer un corazón</span>` });
     const actions = h('div', { class: 'hands-actions' }, fireBtn, heartBtn);
-    hud.append(counter, hint, banner.el, actions);
+    // Combo: corazones encadenados (menos de 7 s entre uno y otro).
+    const comboText = h('span', {}, '');
+    const combo = h('div', { class: 'hands-combo', 'aria-hidden': 'true' }, h('span', { html: icon('sparkle', 18) }), comboText);
+    const pengu = h('div', { class: 'hands-penguin', 'aria-hidden': 'true', html: penguin({ size: 84, bow: true, wave: true }) });
+    let comboN = 0;
+    let lastHeartAt = 0;
+    const COMBO_WORDS = ['', '', 'Doble', 'Triple', 'Cuádruple'];
+    const pop = (el: HTMLElement) => {
+      el.classList.remove('is-on');
+      void el.offsetWidth;
+      el.classList.add('is-on');
+    };
+    hud.append(counter, hint, banner.el, actions, combo, pengu);
     this.d.add(() => {
+      combo.remove();
+      pengu.remove();
       counter.remove();
       hint.remove();
       banner.el.remove();
@@ -72,8 +88,19 @@ export class HandsExperience implements Experience {
       phrase = pickPhrase(personal.phrases ?? [], phrase);
       banner.show(phrase);
       hint.classList.add('is-hidden');
-      fireAround(center[0], center[1], 4);
+      const now = performance.now();
+      comboN = now - lastHeartAt < 7000 ? comboN + 1 : 1;
+      lastHeartAt = now;
+      fireAround(center[0], center[1], 4 + Math.min(4, comboN - 1));
       fw.sprinkle(center[0], center[1], 36, 'heart');
+      if (comboN >= 2) {
+        comboText.textContent = `${COMBO_WORDS[comboN] ?? 'Combo'} corazón x${comboN}`;
+        pop(combo);
+        // Estrellas además de corazones al encadenar.
+        fw.sprinkle(center[0] - 80 * fw.unit, center[1], 20 + comboN * 4, 'star');
+        fw.sprinkle(center[0] + 80 * fw.unit, center[1], 20 + comboN * 4, 'star');
+      }
+      if (comboN >= 3) pop(pengu);
     };
 
     this.d.add(

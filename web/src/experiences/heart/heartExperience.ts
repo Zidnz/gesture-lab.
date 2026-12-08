@@ -8,6 +8,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { MeshSurfaceSampler } from 'three/examples/jsm/math/MeshSurfaceSampler.js';
 import { pt, type TrackedHand } from '../../core/engine';
 import { Disposer, h, prefersReducedMotion } from '../../ui/dom';
+import { pickPhrase } from '../../personal/phrases';
+import { PhraseBanner } from '../fx/phrase';
 import { drawHoldRing, HoldDetector, palmCenter, token } from '../hold';
 import type { Experience, ExperienceContext } from '../types';
 import { HEART_META } from './meta';
@@ -127,6 +129,19 @@ export class HeartExperience implements Experience {
     const dustPts = new THREE.Points(dgeo, dmat);
     scene.add(dustPts);
 
+    // Chispas lila que orbitan el corazón en dos anillos inclinados (posiciones reutilizadas).
+    const N_ORBIT = 72;
+    const orbit = new Float32Array(N_ORBIT * 3);
+    const orbitSeed = Array.from({ length: N_ORBIT }, (_, i) => ({ a: Math.random() * Math.PI * 2, r: 1.85 + Math.random() * 0.35, ring: i % 2, sp: 0.5 + Math.random() * 0.4 }));
+    const ogeo = new THREE.BufferGeometry();
+    ogeo.setAttribute('position', new THREE.BufferAttribute(orbit, 3));
+    const omat = new THREE.PointsMaterial({ size: 0.09, map: dot, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, color: 0xc9a2ff, opacity: 0.9 });
+    const orbitPts = new THREE.Points(ogeo, omat);
+    scene.add(orbitPts);
+    const tiltA = new THREE.Euler(1.15, 0, 0.35);
+    const tiltB = new THREE.Euler(1.15, 0, -0.35);
+    const ov = new THREE.Vector3();
+
     // Fotos como tarjetas en órbita.
     const loader = new THREE.TextureLoader();
     const cards: THREE.Mesh[] = [];
@@ -155,6 +170,8 @@ export class HeartExperience implements Experience {
       pmat.dispose();
       dgeo.dispose();
       dmat.dispose();
+      ogeo.dispose();
+      omat.dispose();
       dot.dispose();
       cardGeo.dispose();
       for (const c of cards) {
@@ -221,6 +238,36 @@ export class HeartExperience implements Experience {
     );
     this.d.add(engine.bus.on('clap', () => explode()));
 
+    // Corazón con las manos: late más rápido, brilla y dice una frase.
+    const banner = new PhraseBanner('heart-phrase');
+    hud.append(banner.el);
+    this.d.add(() => banner.el.remove());
+    let lastPhrase: string | undefined;
+    let excited = false;
+    let excite = 0;
+    let phraseTimer = 0;
+    const say = () => {
+      lastPhrase = pickPhrase(personal.phrases ?? [], lastPhrase);
+      banner.show(lastPhrase);
+    };
+    this.d.add(
+      engine.bus.on('heart', (e) => {
+        if (e.phase === 'start') {
+          excited = true;
+          say();
+          window.clearInterval(phraseTimer);
+          phraseTimer = window.setInterval(say, 3800);
+        } else {
+          excited = false;
+          window.clearInterval(phraseTimer);
+          window.setTimeout(() => {
+            if (!excited) banner.hide();
+          }, 2500);
+        }
+      }),
+    );
+    this.d.add(() => window.clearInterval(phraseTimer));
+
     const pinchPoint = (hand: TrackedHand): [number, number] => {
       const [ax, ay] = pt(hand, 4);
       const [bx, by] = pt(hand, 8);
@@ -265,6 +312,7 @@ export class HeartExperience implements Experience {
     );
 
     let last = performance.now();
+    let beatPhase = 0;
     const pink = token('--accent');
     const loop = (now: number) => {
       this.raf = requestAnimationFrame(loop);
@@ -280,7 +328,14 @@ export class HeartExperience implements Experience {
       }
       scale += (scaleTarget - scale) * Math.min(1, dt * 8);
       group.rotation.set(rotX, rotY, 0);
-      const beat = reduced ? 1 : 1 + 0.025 * Math.max(0, Math.sin(now / 1000 * 2 * Math.PI * 1.1)) ** 8;
+      excite += ((excited ? 1 : 0) - excite) * Math.min(1, dt * 3);
+      const bpm = 1.1 + excite * 1.3;
+      beatPhase += dt * 2 * Math.PI * bpm;
+      // Latido doble (lub-dub): dos picos por ciclo.
+      const lub = Math.max(0, Math.sin(beatPhase)) ** 10;
+      const dub = Math.max(0, Math.sin(beatPhase - 0.9)) ** 14 * 0.6;
+      const beat = reduced ? 1 : 1 + (0.045 + excite * 0.06) * (lub + dub);
+      mat.emissiveIntensity = 0.5 + excite * 0.6 + (reduced ? 0 : (lub + dub) * (0.25 + excite * 0.5));
       group.scale.setScalar(scale * beat);
 
       // Fases del estallido.
@@ -316,6 +371,18 @@ export class HeartExperience implements Experience {
       points.visible = pmat.opacity > 0.01;
 
       dustPts.rotation.y += dt * 0.05;
+      const ospeed = reduced ? 0.15 : 1 + excite * 1.8;
+      for (let i = 0; i < N_ORBIT; i++) {
+        const o = orbitSeed[i]!;
+        o.a += dt * o.sp * ospeed;
+        const r = o.r * scale * (1 + excite * 0.12);
+        ov.set(Math.cos(o.a) * r, Math.sin(o.a) * r, Math.sin(o.a * 3 + i) * 0.08).applyEuler(o.ring ? tiltA : tiltB);
+        orbit[i * 3] = ov.x;
+        orbit[i * 3 + 1] = ov.y;
+        orbit[i * 3 + 2] = ov.z;
+      }
+      ogeo.attributes.position!.needsUpdate = true;
+      omat.color.setHex(excite > 0.5 ? 0xff9ec4 : 0xc9a2ff);
       cards.forEach((c, i) => {
         const a = (c.userData.angle as number) + now / 1000 * 0.25;
         const r = 2.6 * Math.max(0.8, scale);

@@ -11,6 +11,8 @@ import { icon } from '../../ui/icons';
 import { drawHoldRing, palmCenter } from '../hold';
 import { ALBUM_META } from '../metas';
 import type { Experience, ExperienceContext } from '../types';
+import { Fireworks } from '../fx/fireworks';
+import './album.css';
 
 const MONTHS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const SLIDE_MS = 4200;
@@ -83,6 +85,27 @@ export class AlbumExperience implements Experience {
     const ringCanvas = stage.createLayer('album-ring');
     const rctx = ringCanvas.getContext('2d')!;
     this.d.add(() => ringCanvas.remove());
+    // Confeti de corazones al llegar a la última foto (encima del álbum).
+    const fxCanvas = h('canvas', { class: 'album-fx', 'aria-hidden': 'true', style: 'position:absolute;inset:0;width:100%;height:100%;z-index:6' }) as HTMLCanvasElement;
+    hud.append(fxCanvas);
+    const fw = new Fireworks(fxCanvas);
+    this.d.add(() => {
+      fw.clear();
+      fxCanvas.remove();
+    });
+    const celebrate = () => {
+      if (prefersReducedMotion()) return;
+      const w = stage.width;
+      const hh = stage.height;
+      fw.unit = Math.max(0.6, Math.min(1.6, Math.min(w, hh) / 700));
+      fw.burst(w * 0.5, hh * 0.42, 150 * fw.unit);
+      window.setTimeout(() => fw.sprinkle(w * 0.25, hh * 0.3, 30, 'heart'), 250);
+      window.setTimeout(() => fw.sprinkle(w * 0.75, hh * 0.3, 30, 'star'), 450);
+      for (let i = 0; i < 3; i++) window.setTimeout(() => fw.launch(w * (0.25 + i * 0.25), hh * (0.2 + (i % 2) * 0.1), hh + 10), 200 + i * 180);
+    };
+    let tiltX = 0;
+    let tiltY = 0;
+    let light = 0;
 
     let cur = 0;
     let showCaption = true;
@@ -126,6 +149,7 @@ export class AlbumExperience implements Experience {
       root.classList.add(delta > 0 ? 'turn-next' : 'turn-prev');
       layout();
       if (playing) restartSlide();
+      if (cur === n - 1 && n > 1) celebrate();
     };
 
     const setCaption = (on: boolean) => {
@@ -273,6 +297,36 @@ export class AlbumExperience implements Experience {
           if (img.style.transform) img.style.transform = '';
         }
       });
+
+      // Luz y relieve: la foto activa se inclina un poco hacia la mano y el brillo la sigue.
+      const lead = hands[0];
+      let hx = 0.5;
+      let hy = 0.5;
+      if (lead) {
+        // En px de pantalla (ya con el espejo aplicado) para que la luz vaya hacia donde se ve la mano.
+        const [px, py] = stage.toPx(...palmCenter(lead));
+        hx = Math.max(0, Math.min(1, px / Math.max(1, stage.width)));
+        hy = Math.max(0, Math.min(1, py / Math.max(1, stage.height)));
+      }
+      const tx = lead && zoomTarget <= 1.05 ? (0.5 - hy) * 10 : 0;
+      const ty = lead && zoomTarget <= 1.05 ? (hx - 0.5) * 14 : 0;
+      const kk = Math.min(1, dt * 6);
+      tiltX += (tx - tiltX) * kk;
+      tiltY += (ty - tiltY) * kk;
+      light += ((lead ? 1 : 0) - light) * Math.min(1, dt * 3);
+      if (curCard) {
+        const ph = curCard.querySelector<HTMLElement>('.album-photo')!;
+        ph.style.setProperty('--tilt-x', `${tiltX.toFixed(2)}deg`);
+        ph.style.setProperty('--tilt-y', `${tiltY.toFixed(2)}deg`);
+        ph.style.setProperty('--lx', `${(hx * 100).toFixed(1)}%`);
+        ph.style.setProperty('--ly', `${(hy * 100).toFixed(1)}%`);
+        ph.style.setProperty('--light', light.toFixed(3));
+      }
+      if (fxCanvas.width !== Math.round(stage.width * stage.dpr)) {
+        fxCanvas.width = Math.round(stage.width * stage.dpr);
+        fxCanvas.height = Math.round(stage.height * stage.dpr);
+      }
+      if (fw.active) fw.step(dt, stage.dpr);
 
       rctx.setTransform(1, 0, 0, 1, 0, 0);
       rctx.clearRect(0, 0, ringCanvas.width, ringCanvas.height);

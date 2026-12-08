@@ -7,11 +7,19 @@
 - M2: señales por cuadro y 10 features por ventana (`falldet/features.py`), etiquetado de ventanas, baseline de umbrales (`falldet/detector.py`), lógica de alarma (k ventanas seguidas + periodo refractario) y métricas por evento (`falldet/evaluation.py`). 20 pruebas con series sintéticas.
 - Baseline con umbrales fijados a priori (cadera baja >= 0.8 torsos, a >= 1.5 torsos/s, torso >= 50 grados), evaluado sobre las 70 secuencias (no hay entrenamiento, así que no hay fuga): detecta 22/30 caídas, 8 falsas alarmas en 4.6 min de actividad normal (todas en ADL donde la persona se acuesta a propósito).
 
+- M3: `scripts/evaluate.py` (validación anidada agrupada por secuencia, 5 externos x 4 internos; el umbral se elige solo con los folds internos) y `scripts/train.py` (modelo final para la demo, semilla 42). Resultados con datos reales en `results/metrics.json`:
+
+  | detector | caídas detectadas | falsas alarmas (4.6 min de ADL) | latencia mediana |
+  |---|---|---|---|
+  | umbrales | 27/30 | 12 | 0.10 s |
+  | random forest | 27/30 | 2 | -0.07 s |
+  | gradient boosting | 26/30 | 5 | -0.17 s |
+
 ## En curso
-- M3: random forest / gradient boosting con validación anidada agrupada por secuencia.
+- M4: notebooks ejecutados.
 
 ## Siguiente
-- M4: notebooks ejecutados.
+- M5: demo webcam, README, más pruebas.
 
 ## Decisiones y su porqué
 - **Videos de vista previa `cam0.mp4` en lugar de los zip RGB**: ~90 MB en total contra ~4.2 GB. Contienen el RGB a 320x240 (mitad derecha). Menos resolución, pero suficiente para MediaPipe tras escalar x2.
@@ -22,3 +30,5 @@
 - **Ventanas desde 1 s de historia** (`min_history`): varias caídas duran 2 s en total y empiezan a los 0.3 s.
 - **`missing_frac` fuera del modelo**: las ADL pierden la detección más que las caídas; el modelo aprendería un atajo del dataset.
 - **Etiquetas de ventana**: positiva si termina entre 0.2 s antes y 1.0 s después del impacto (primer cuadro "acostado" de las etiquetas oficiales); negativa en ADL y antes del inicio de la caída; el resto (durante la caída o acostado mucho después) no se usa para entrenar.
+- **Política de umbral**: el umbral más alto que logra recall >= 90 % en los folds internos. Perder una caída es peor que una falsa alarma, pero entre umbrales que cumplen el recall se toma el que menos alarmas da.
+- **Validación anidada**: elegir el umbral mirando las secuencias de prueba inflaría el resultado; por eso el umbral de cada fold externo sale de sus folds internos.

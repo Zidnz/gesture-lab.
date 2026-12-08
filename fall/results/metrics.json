@@ -1,0 +1,75 @@
+{
+  "meta": {
+    "window_s": 1.5,
+    "min_recall_policy": 0.9,
+    "k_consecutive": 2,
+    "seed": 42,
+    "n_windows": 4914,
+    "n_sequences": 70,
+    "data": "UR Fall Detection Dataset, cam0 RGB, 30 caídas + 40 ADL (datos reales)"
+  },
+  "results": {
+    "umbrales": {
+      "n_falls": 30,
+      "detected": 27,
+      "recall": 0.9,
+      "false_alarms": 12,
+      "normal_minutes": 4.58,
+      "fa_per_hour": 157.1,
+      "fa_per_hour_ci95": [
+        81.2,
+        274.4
+      ],
+      "adl_seqs_with_alarm": 12,
+      "n_adl": 40,
+      "latency_median_s": 0.1,
+      "latency_p90_s": 0.28,
+      "thresholds_by_fold": [
+        0.25,
+        0.275
+      ]
+    },
+    "random_forest": {
+      "n_falls": 30,
+      "detected": 27,
+      "recall": 0.9,
+      "false_alarms": 2,
+      "normal_minutes": 4.58,
+      "fa_per_hour": 26.2,
+      "fa_per_hour_ci95": [
+        3.2,
+        94.6
+      ],
+      "adl_seqs_with_alarm": 2,
+      "n_adl": 40,
+      "latency_median_s": -0.07,
+      "latency_p90_s": 0.16,
+      "thresholds_by_fold": [
+        0.6,
+        0.625,
+        0.725,
+        0.8
+      ]
+    },
+    "gradient_boosting": {
+      "n_falls": 30,
+      "detected": 26,
+      "recall": 0.8666666666666667,
+      "false_alarms": 5,
+      "normal_minutes": 4.58,
+      "fa_per_hour": 65.4,
+      "fa_per_hour_ci95": [
+        21.2,
+        152.7
+      ],
+      "adl_seqs_with_alarm": 5,
+      "n_adl": 40,
+      "latency_median_s": -0.17,
+      "latency_p90_s": -0.03,
+      "thresholds_by_fold": [
+        0.85,
+        0.95
+      ]
+    }
+  }
+}

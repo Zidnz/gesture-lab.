@@ -1,7 +1,7 @@
 /*
  * Sistema de diseño de gesture-lab.
  * Dos temas sobre la misma escala:
- *  - [data-theme="gift"]: experiencias del regalo. Noche cálida, acentos rosa y dorado.
+ *  - [data-theme="gift"]: experiencias del regalo. Noche morada a lavanda, acentos lila, rosa y dorado.
  *    Fondo oscuro a propósito: los trazos y partículas brillan sobre el video.
  *  - [data-theme="lab"]: laboratorio / portafolio. Crema y azul marino, sobrio y legible.
  * Sin emojis en ninguna interfaz. Iconos: SVG de trazo simple.
@@ -44,19 +44,36 @@
 }
 
 [data-theme="gift"] {
-  --bg: #140d1c;
-  --bg-elevated: #1f1530;
-  --surface-glass: rgba(255, 240, 245, 0.08);
-  --border: rgba(255, 220, 235, 0.16);
-  --text: #fbeff4;
-  --text-muted: #c9b3c4;
-  --accent: #ff7aa8;
-  --accent-2: #ffc66d;
-  --accent-3: #9d8cff;
+  /* Noche morada profunda que sube a lavanda; acentos lila brillante, rosa suave y un dorado pequeño. */
+  --bg: #120a24;
+  --bg-elevated: #1f1438;
+  --surface-glass: rgba(236, 224, 255, 0.08);
+  --border: rgba(214, 196, 255, 0.2);
+  --text: #f7f1ff;
+  --text-muted: #c9bce6;
+  --accent: #c9a2ff;
+  --accent-2: #ffd27f;
+  --accent-3: #ff9fd0;
   --success: #7ee0b5;
-  --danger: #ff6b6b;
-  --glow: 0 0 24px rgba(255, 122, 168, 0.55);
-  --shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  --danger: #ff7b8a;
+  --glow: 0 0 26px rgba(185, 140, 255, 0.55);
+  --shadow: 0 14px 44px rgba(6, 2, 18, 0.55);
+
+  /* Familia lila (nuevas) */
+  --lilac-50: #f5eeff;
+  --lilac-200: #e2cfff;
+  --lilac-400: #c9a2ff;
+  --violet-500: #9b6bff;
+  --violet-700: #5b2fb3;
+  --plum-900: #1a0f33;
+  --pink-soft: #ff9fd0;
+  --gold-soft: #ffd27f;
+
+  --grad-hero: radial-gradient(60% 70% at 15% 10%, rgba(155, 107, 255, 0.45), transparent 70%), radial-gradient(50% 60% at 90% 20%, rgba(255, 159, 208, 0.3), transparent 70%), radial-gradient(70% 60% at 60% 100%, rgba(201, 162, 255, 0.28), transparent 70%), linear-gradient(180deg, #160c2e 0%, #120a24 100%);
+  --grad-text: linear-gradient(100deg, #f7f1ff 5%, #e2cfff 35%, #c9a2ff 60%, #ff9fd0 85%, #ffd27f 100%);
+  --grad-card: linear-gradient(150deg, rgba(236, 224, 255, 0.12), rgba(236, 224, 255, 0.03));
+  --grad-accent: linear-gradient(120deg, #b98cff 0%, #e2a8ff 50%, #ff9fd0 100%);
+  --grad-topbar: linear-gradient(to bottom, rgba(18, 10, 36, 0.82), rgba(18, 10, 36, 0));
   color-scheme: dark;
 }
 

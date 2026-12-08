@@ -88,7 +88,7 @@ export function mountExperience(root: HTMLElement, exp: Experience, deps: ShellD
         stage.syncSourceSize();
         stage.clearOverlay();
         const f = deps.engine.last;
-        if (f) for (const hand of f.hands) drawSkeleton(stage.octx, stage, hand, { color: 'rgba(255,240,245,0.55)', joint: 'rgba(255,122,168,0.85)', width: 2, radius: 2.6, alpha: 0.7 });
+        if (f) for (const hand of f.hands) drawSkeleton(stage.octx, stage, hand, { color: 'rgba(255,240,245,0.55)', joint: 'rgba(201,162,255,0.9)', width: 2, radius: 2.6, alpha: 0.7 });
       };
       loop();
     } catch (err) {

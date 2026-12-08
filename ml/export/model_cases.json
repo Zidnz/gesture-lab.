@@ -12,7 +12,7 @@
   "point",
   "thumbs_up"
  ],
- "confidence_threshold": 0.97,
+ "confidence_threshold": 0.83,
  "cases": [
   {
    "handedness": "Right",
@@ -577,7 +577,7 @@
     6.402739624371781e-06,
     1.955001113488834e-06
    ],
-   "label": "none",
+   "label": "open_palm",
    "confidence": 0.9275948324712239,
    "true_label": "open_palm"
   },
@@ -1900,7 +1900,7 @@
     1.5314338233269074e-07,
     5.804251313750895e-07
    ],
-   "label": "none",
+   "label": "pinch",
    "confidence": 0.8976619169390778,
    "true_label": "pinch"
   },
@@ -2089,7 +2089,7 @@
     0.0038092895042344957,
     5.712197052895113e-05
    ],
-   "label": "none",
+   "label": "peace",
    "confidence": 0.9468923128244803,
    "true_label": "peace"
   },
@@ -3412,7 +3412,7 @@
     0.00015830836081863372,
     3.1838124074502384e-05
    ],
-   "label": "none",
+   "label": "fist_over_thumb",
    "confidence": 0.9697046795880939,
    "true_label": "fist_over_thumb"
   },

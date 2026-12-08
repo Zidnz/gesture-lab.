@@ -45,7 +45,7 @@ def main(argv=None) -> int:
     p.add_argument("--seed", type=int, default=0)
     p.add_argument("--splits", type=int, default=5)
     p.add_argument("--group", choices=["participant", "session"], default="participant")
-    p.add_argument("--min-precision", type=float, default=0.99)
+    p.add_argument("--min-precision", type=float, default=0.98)
     p.add_argument("--out", type=Path, default=ARTIFACTS)
     a = p.parse_args(argv)
 

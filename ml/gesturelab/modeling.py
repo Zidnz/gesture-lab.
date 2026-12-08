@@ -181,13 +181,19 @@ def threshold_curve(proba: np.ndarray, y: np.ndarray, thresholds=None) -> pd.Dat
     return pd.DataFrame(rows, columns=["umbral", "precision_acciones", "cobertura", "falsas_en_none", "macro_f1"])
 
 
-def choose_threshold(curve: pd.DataFrame, min_precision: float = 0.99) -> tuple[float, str]:
+def choose_threshold(curve: pd.DataFrame, min_precision: float = 0.98) -> tuple[float, str]:
+    """Máxima cobertura sujeta a precisión de acciones >= min_precision.
+
+    Si ningún umbral alcanza la precisión pedida, se elige el umbral más conservador
+    (máxima precisión): para controlar la computadora, una acción accidental cuesta más
+    que tener que sostener el gesto.
+    """
     ok = curve[curve["precision_acciones"] >= min_precision]
     if len(ok):
         row = ok.loc[ok["cobertura"].idxmax()]
         return float(row["umbral"]), f"máxima cobertura con precisión de acciones >= {min_precision:.2f}"
-    row = curve.loc[curve["macro_f1"].idxmax()]
-    return float(row["umbral"]), f"no se alcanza precisión {min_precision:.2f}; se usa el umbral de máximo macro-F1"
+    row = curve.loc[curve["precision_acciones"].idxmax()]
+    return float(row["umbral"]), f"no se alcanza precisión {min_precision:.2f}; se usa el umbral de máxima precisión"
 
 
 # ---------------------------------------------------------------------------

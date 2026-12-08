@@ -664,6 +664,9 @@
   50% {
     transform: translate(-50%, calc(-100% - 60px * var(--s, 1))) scale(1) rotate(-8deg);
   }
+  85% {
+    opacity: 1;
+  }
   100% {
     transform: translate(-50%, -100%) scale(0.9) rotate(4deg);
     opacity: 0;
@@ -675,4 +678,10 @@
     transition: none;
     animation: none;
   }
+}
+.music-host[data-mode='piano'] > .music-start {
+  top: 34%;
+}
+.music-host[data-mode='piano'] > .music-start.is-hidden {
+  display: none;
 }

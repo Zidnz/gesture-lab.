@@ -60,6 +60,12 @@ export class PianoMode {
       startBtn,
     );
     host.append(this.board, this.noteEl, this.startCard);
+    // La leyenda de gestos taparía las primeras teclas: se cierra (el botón "Gestos" la vuelve a abrir).
+    const legend = document.getElementById('legend');
+    if (legend && !legend.classList.contains('is-hidden')) {
+      legend.classList.add('is-hidden');
+      document.querySelector('[aria-controls="legend"]')?.setAttribute('aria-expanded', 'false');
+    }
     this.d.add(() => {
       this.board.remove();
       this.noteEl.remove();

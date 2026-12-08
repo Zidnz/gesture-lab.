@@ -36,6 +36,16 @@ DEFAULT_SHOTS = [
     ("lab", "gestures", 5600, "lab"),
     ("lab", "help", 5200, "lab-ayuda"),
     ("recuerdos", None, 800, "recuerdos"),
+    ("manos", "auto", 3200, "manos-corazon"),
+    ("manos", "auto", 6400, "manos-aplauso"),
+    ("manos", "auto", 9800, "manos-frase"),
+    ("album", "auto", 1000, "album"),
+    ("album", "auto", 9600, "album-pie"),
+    ("album", "auto", 13200, "album-zoom"),
+    ("album", "auto", 17600, "album-presentacion"),
+    ("lluvia", "auto", 2500, "lluvia"),
+    ("musica", "auto", 2500, "musica"),
+    ("dibujar", "swipes", 5200, "dibujar-deslizar"),
 ]
 
 

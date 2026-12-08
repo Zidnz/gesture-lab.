@@ -1,8 +1,9 @@
 /**
  * Carga el contenido personal en este orden:
- *  1. personal/config.json servido junto a la app (carpeta web/public/personal/, ignorada por Git).
- *  2. Lo que se guardó en este navegador con "Cargar recuerdos" (IndexedDB).
- *  3. Contenido de demostración neutro.
+ *  - personal/config.json servido junto a la app (carpeta web/public/personal/), con fotos publicadas.
+ *  - Lo que se guardó en este navegador con "Cargar recuerdos" (IndexedDB). Si existen los dos, los textos
+ *    del navegador reemplazan a los del archivo y sus fotos solo reemplazan a las publicadas si se eligieron.
+ *  - Si no hay ninguno, contenido de demostración neutro.
  */
 import { isGestureLabel, type GestureLabel } from '../core/types';
 import { demoContent, demoPhotos } from './demo';
@@ -31,27 +32,44 @@ export function sanitizeConfig(raw: unknown): Omit<PersonalConfig, 'photos'> & {
 
 export async function loadPersonal(): Promise<PersonalContent> {
   for (const u of blobUrls.splice(0)) URL.revokeObjectURL(u);
+  let fromFile: (ReturnType<typeof sanitizeConfig> & { photos: string[] }) | null = null;
   try {
     const base = new URL('personal/', document.baseURI);
     const res = await fetch(new URL('config.json', base), { cache: 'no-store' });
     if (res.ok && (res.headers.get('content-type') ?? '').includes('json')) {
       const cfg = sanitizeConfig(await res.json());
-      return finish({ ...cfg, photos: cfg.photos.map((p) => new URL(p, base).href), origin: 'file' });
+      fromFile = { ...cfg, photos: cfg.photos.map((p) => new URL(p, base).href) };
     }
   } catch {
-    // Sin archivo personal: se intenta el navegador.
+    // Sin archivo personal: se intenta solo el navegador.
   }
   const stored = await loadStored();
-  if (stored) {
-    const cfg = sanitizeConfig(stored.config);
-    const photos = stored.photos.map((b) => {
-      const u = URL.createObjectURL(b);
-      blobUrls.push(u);
-      return u;
-    });
-    return finish({ ...cfg, photos, origin: 'browser' });
-  }
-  return finish(demoContent());
+  if (!stored) return finish(fromFile ? { ...fromFile, origin: 'file' } : demoContent());
+
+  const saved = sanitizeConfig(stored.config);
+  const savedPhotos = stored.photos.map((b) => {
+    const u = URL.createObjectURL(b);
+    blobUrls.push(u);
+    return u;
+  });
+  if (!fromFile) return finish({ ...saved, photos: savedPhotos, origin: 'browser' });
+  // Hay archivo publicado y datos en el navegador: los textos guardados aquí mandan
+  // (nombre, carta, secuencia); las fotos del navegador reemplazan a las publicadas solo si se eligieron.
+  return finish({ ...mergeTexts(fromFile, saved), photos: savedPhotos.length > 0 ? savedPhotos : fromFile.photos, origin: 'browser' });
+}
+
+/** Combina dos configuraciones: cada campo de texto de `over` que no esté vacío reemplaza al de `base`. */
+export function mergeTexts<T extends ReturnType<typeof sanitizeConfig>>(base: T, over: ReturnType<typeof sanitizeConfig>): T {
+  const pick = (a: string, b: string) => (b.trim() ? b : a);
+  return {
+    ...base,
+    herName: pick(base.herName, over.herName),
+    fromName: pick(base.fromName, over.fromName),
+    startDate: over.startDate || base.startDate,
+    letter: { title: pick(base.letter.title, over.letter.title), body: pick(base.letter.body, over.letter.body), signature: pick(base.letter.signature ?? '', over.letter.signature ?? '') },
+    secretSequence: over.secretSequence.length >= 2 ? over.secretSequence : base.secretSequence,
+    secretHint: pick(base.secretHint ?? '', over.secretHint ?? ''),
+  };
 }
 
 function finish(c: PersonalContent): PersonalContent {

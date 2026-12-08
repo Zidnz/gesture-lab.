@@ -50,7 +50,7 @@ Entrada: 21 landmarks en coordenadas de imagen normalizadas por MediaPipe (`x`, 
 
 ## Contenido personal
 
-Fotos, carta y nombres **nunca** se suben al repositorio. Viven en `web/public/personal/` (ignorado por Git) o se cargan en el navegador con un selector de archivos y se guardan localmente (IndexedDB). El repo solo incluye `personal.example/` con datos de ejemplo.
+Las fotos del regalo se publican con la página en `web/public/personal/` (`config.json` + `fotos/`), por decisión del autor; el repositorio es público, así que cualquiera puede verlas. Nombre, carta y secuencia secreta se escriben en el navegador ("Cargar recuerdos", guardado en IndexedDB) y no se suben: si hay archivo publicado y datos en el navegador, los textos del navegador mandan y las fotos publicadas se usan salvo que se elijan otras ahí.
 
 ## Ética y alcance
 

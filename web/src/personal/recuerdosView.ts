@@ -157,8 +157,8 @@ export function recuerdosView(root: HTMLElement, app: App): () => void {
   });
 
   const fileNotice =
-    current.origin === 'file'
-      ? h('p', { class: 'notice' }, 'Ahora se usan los recuerdos de personal/config.json. Lo que guardes aquí solo se usará si ese archivo no existe.')
+    current.photos.some((p) => p.includes('/personal/'))
+      ? h('p', { class: 'notice' }, 'Las fotos ya vienen publicadas con la página. Aquí solo escribe su nombre, la carta y la llave secreta; si eliges fotos nuevas, reemplazan a las publicadas en este navegador.')
       : null;
 
   form.append(

@@ -1,5 +1,4 @@
-# Contenido personal: nunca al repositorio
-web/public/personal/
+# Contenido personal local (las fotos publicadas viven en web/public/personal/, que sí se versiona)
 /personal/
 
 # Datos crudos y modelos pesados

@@ -1,0 +1,32 @@
+{
+  "herName": "",
+  "fromName": "",
+  "startDate": "2025-11-08",
+  "letter": {
+    "title": "Para ti",
+    "body": "",
+    "signature": ""
+  },
+  "photos": [
+    "fotos/01-2026-06-19-carrusel.jpg",
+    "fotos/02-2026-06-19-carrusel-caballo.jpg",
+    "fotos/03-2026-06-19-trompitas.jpg",
+    "fotos/04-2026-06-19-carrusel.jpg",
+    "fotos/05-2026-06-19-carrusel.jpg",
+    "fotos/06-2026-06-19-ella.jpg",
+    "fotos/07-2026-06-19-dinosaurios.jpg",
+    "fotos/08-2026-08-08-polaroid.jpg",
+    "fotos/09-2026-09-07.jpg",
+    "fotos/10-2026-09-13-sombreros.jpg",
+    "fotos/11-2026-10-24-ilustracion.jpg",
+    "fotos/12-corazon-de-manos.jpg",
+    "fotos/13-2026-10-30-orejitas.jpg",
+    "fotos/14-2026-11-29.jpg"
+  ],
+  "secretSequence": [
+    "peace",
+    "thumbs_up",
+    "open_palm"
+  ],
+  "secretHint": ""
+}

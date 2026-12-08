@@ -15,7 +15,16 @@ interface Stroke {
   width: number;
   /** Puntos normalizados al tamaño del escenario: [x0, y0, x1, y1, ...]. */
   pts: number[];
+  /** Pincel: línea de neón, o figuras estampadas a lo largo del trazo. */
+  brush?: Brush;
 }
+
+type Brush = 'line' | 'heart' | 'star';
+const BRUSHES: { id: Brush; name: string }[] = [
+  { id: 'line', name: 'Línea' },
+  { id: 'heart', name: 'Corazones' },
+  { id: 'star', name: 'Estrellas' },
+];
 
 interface Particle {
   x: number;
@@ -36,6 +45,7 @@ export class DrawExperience implements Experience {
     { gesture: 'point' as const, text: 'Dibuja con la punta del índice.' },
     { gesture: 'pinch' as const, text: 'Pellizca sobre la paleta para elegir color o grosor; en otro lugar, cambia al siguiente color.' },
     { gesture: 'open_palm' as const, text: 'Sostén la mano abierta para borrar.' },
+    { gesture: 'open_palm' as const, special: 'swipe' as const, text: 'O desliza la mano abierta hacia arriba para borrar de golpe.' },
     { gesture: 'thumbs_up' as const, text: 'Sostén el pulgar arriba para guardar la imagen.' },
   ];
 
@@ -59,6 +69,7 @@ export class DrawExperience implements Experience {
   private erase!: HoldDetector;
   private save!: HoldDetector;
   private pointerStroke: Stroke | null = null;
+  private brush: Brush = 'line';
 
   mount(ctx: ExperienceContext): void {
     this.ctx = ctx;
@@ -93,7 +104,14 @@ export class DrawExperience implements Experience {
     const clearBtn = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', html: `${icon('trash', 16)}<span>Borrar</span>` });
     clearBtn.addEventListener('click', () => this.eraseAll());
     this.palette = h('div', { class: 'draw-palette glass', role: 'toolbar', 'aria-label': 'Paleta' }, h('div', { class: 'swatch-group' }, ...colorBtns), h('span', { class: 'palette-sep', 'aria-hidden': 'true' }), h('div', { class: 'swatch-group' }, ...widthBtns));
-    const actions = h('div', { class: 'draw-actions' }, clearBtn, saveBtn);
+    const brushBtn = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', 'aria-label': 'Cambiar pincel' }, 'Trazo: Línea');
+    brushBtn.addEventListener('click', () => {
+      const i = BRUSHES.findIndex((b) => b.id === this.brush);
+      const next = BRUSHES[(i + 1) % BRUSHES.length]!;
+      this.brush = next.id;
+      brushBtn.textContent = `Trazo: ${next.name}`;
+    });
+    const actions = h('div', { class: 'draw-actions' }, brushBtn, clearBtn, saveBtn);
     hud.append(this.palette, actions);
     this.d.add(() => {
       this.palette.remove();
@@ -106,6 +124,12 @@ export class DrawExperience implements Experience {
     this.d.add(this.erase.bind(engine));
     this.d.add(this.save.bind(engine));
     this.d.add(engine.bus.on('frame', (f) => this.onFrame(f.hands)));
+    // Deslizar la mano abierta hacia arriba borra todo (con el índice no, para no borrar al dibujar rápido).
+    this.d.add(
+      engine.bus.on('swipe', (e) => {
+        if (e.dir === 'up' && e.label === 'open_palm') this.eraseAll();
+      }),
+    );
 
     // Respaldo con mouse o dedo sobre la pantalla.
     const surface = h('div', { class: 'draw-surface', 'aria-hidden': 'true' });
@@ -114,7 +138,7 @@ export class DrawExperience implements Experience {
     this.d.listen(surface, 'pointerdown', (e) => {
       const ev = e as PointerEvent;
       surface.setPointerCapture(ev.pointerId);
-      this.pointerStroke = { color: this.color, width: this.width, pts: [] };
+      this.pointerStroke = { color: this.color, width: this.width, pts: [], brush: this.brush };
       this.addPoint(this.pointerStroke, ev.offsetX, ev.offsetY);
     });
     this.d.listen(surface, 'pointermove', (e) => {
@@ -157,7 +181,7 @@ export class DrawExperience implements Experience {
       const [nx, ny] = pt(drawer, 8);
       const [x, y] = stage.toPx(nx, ny);
       if (!this.current) {
-        this.current = { color: this.color, width: this.width, pts: [] };
+        this.current = { color: this.color, width: this.width, pts: [], brush: this.brush };
         this.currentSlot = drawer.slot;
       }
       this.addPoint(this.current, x, y);
@@ -252,6 +276,11 @@ export class DrawExperience implements Experience {
     }
     path.lineTo(p[p.length - 2]! * W, p[p.length - 1]! * H);
     c.globalCompositeOperation = 'lighter';
+    if (s.brush && s.brush !== 'line') {
+      this.stampStroke(c, s, alpha);
+      c.restore();
+      return;
+    }
     c.shadowColor = s.color;
     c.shadowBlur = s.width * 2.4;
     c.strokeStyle = s.color;
@@ -267,6 +296,53 @@ export class DrawExperience implements Experience {
     c.lineWidth = Math.max(1.5, s.width * 0.35);
     c.stroke(path);
     c.restore();
+  }
+
+  /** Estampa corazones o estrellas a lo largo del trazo, con el mismo brillo de neón. */
+  private stampStroke(c: CanvasRenderingContext2D, s: Stroke, alpha: number): void {
+    const { width: W, height: H } = this.ctx.stage;
+    const p = s.pts;
+    const size = s.width * 1.6 + 8;
+    const gap = size * 1.25;
+    let acc = gap;
+    c.shadowColor = s.color;
+    c.shadowBlur = size * 0.8;
+    c.fillStyle = s.color;
+    c.globalAlpha = alpha;
+    for (let i = 2; i < p.length; i += 2) {
+      const x0 = p[i - 2]! * W, y0 = p[i - 1]! * H, x1 = p[i]! * W, y1 = p[i + 1]! * H;
+      const seg = Math.hypot(x1 - x0, y1 - y0);
+      let d = gap - acc;
+      while (d <= seg) {
+        const u = seg > 0 ? d / seg : 0;
+        const x = x0 + (x1 - x0) * u;
+        const y = y0 + (y1 - y0) * u;
+        // Giro pseudoaleatorio estable por posición, para que al redibujar quede igual.
+        const rot = Math.sin(x * 12.9898 + y * 78.233) * 0.35;
+        c.save();
+        c.translate(x, y);
+        c.rotate(rot);
+        c.beginPath();
+        if (s.brush === 'heart') {
+          const k = size / 2;
+          c.moveTo(0, k * 0.7);
+          c.bezierCurveTo(-k * 1.5, -k * 0.3, -k * 0.6, -k * 1.3, 0, -k * 0.5);
+          c.bezierCurveTo(k * 0.6, -k * 1.3, k * 1.5, -k * 0.3, 0, k * 0.7);
+        } else {
+          for (let j = 0; j < 10; j++) {
+            const r = j % 2 ? size * 0.22 : size * 0.55;
+            const a = -Math.PI / 2 + (j * Math.PI) / 5;
+            c.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          }
+        }
+        c.closePath();
+        c.fill();
+        c.restore();
+        d += gap;
+      }
+      acc = seg - (d - gap);
+    }
+    c.shadowBlur = 0;
   }
 
   private redrawStrokes(): void {

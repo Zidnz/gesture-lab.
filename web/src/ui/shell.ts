@@ -8,6 +8,7 @@ import type { HandSource } from '../core/source';
 import { GESTURE_NAMES } from '../core/types';
 import type { Experience } from '../experiences/types';
 import type { PersonalContent } from '../personal/types';
+import { mountCompanion } from './companion';
 import { Disposer, h } from './dom';
 import { gestureBadge } from './gestureBadge';
 import { handIcon, icon, SPECIAL_NAMES, specialIcon } from './icons';
@@ -61,6 +62,7 @@ export function mountExperience(root: HTMLElement, exp: Experience, deps: ShellD
   const status = h('div', { class: 'status-layer' });
   const page = h('div', { class: `exp-page exp-${exp.id}`, 'data-theme': 'gift' }, stage.el, hud, topbar, legend, status);
   root.replaceChildren(page);
+  d.add(mountCompanion(page, deps.engine));
 
   const setStatus = (text: string | null) => {
     status.replaceChildren();

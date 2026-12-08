@@ -1643,3 +1643,108 @@
     animation: none;
   }
 }
+.foot-penguins {
+  align-items: flex-end;
+}
+.foot-penguins .penguin:last-child {
+  animation: waddle 1.1s ease-in-out infinite alternate-reverse;
+}
+
+/* ---- Pingüino compañero (todas las experiencias) ---- */
+.pg-companion {
+  position: absolute;
+  z-index: 8;
+  right: max(var(--space-3), env(safe-area-inset-right));
+  bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(30, 12, 60, 0.45));
+  transition: transform 300ms ease;
+  animation: pgc-idle 2.4s ease-in-out infinite;
+}
+.pg-companion .penguin {
+  display: block;
+  transition: transform 300ms ease;
+}
+.pg-companion[data-state='wave'] .pg-wing-r {
+  transform-origin: 48px 32px;
+  animation: pgc-wave 0.32s ease-in-out infinite alternate;
+}
+.pg-companion[data-state='celebrate'] {
+  animation: pgc-jump 0.45s ease-in-out infinite alternate;
+}
+.pg-companion[data-state='sleep'] {
+  animation: pgc-breathe 3s ease-in-out infinite;
+}
+.pg-companion[data-state='sleep'] .pg-zz {
+  animation: pgc-zz 2s ease-in-out infinite;
+}
+.pg-companion[data-look='left'] .penguin {
+  transform: translateX(-6px) rotate(-12deg);
+}
+.pg-companion[data-look='right'] .penguin {
+  transform: translateX(6px) rotate(12deg);
+}
+.pg-companion[data-look='up'] .penguin {
+  transform: translateY(-8px);
+}
+.pg-companion[data-look='down'] .penguin {
+  transform: translateY(4px) scaleY(0.94);
+}
+.exp-musica:has(.music-host[data-mode='canciones']) .pg-companion {
+  display: none;
+}
+@keyframes pgc-idle {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes pgc-wave {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(18deg);
+  }
+}
+@keyframes pgc-jump {
+  from {
+    transform: translateY(0) scale(1);
+  }
+  to {
+    transform: translateY(-12px) scale(1.08);
+  }
+}
+@keyframes pgc-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.03, 0.97);
+  }
+}
+@keyframes pgc-zz {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pg-companion,
+  .pg-companion *,
+  .pg-companion .penguin {
+    animation: none !important;
+    transition: none !important;
+  }
+}

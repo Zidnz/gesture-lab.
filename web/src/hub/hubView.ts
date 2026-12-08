@@ -8,7 +8,10 @@ import { timeTogether } from '../personal/loader';
 import { Disposer, h } from '../ui/dom';
 import { handIcon, icon, SPECIAL_NAMES, specialIcon, type ICONS, type SpecialIcon } from '../ui/icons';
 import { openModal } from '../ui/modal';
-import { penguin } from '../ui/penguin';
+import { penguin, type PenguinVariant } from '../ui/penguin';
+
+/** Un pingüino distinto asomándose en cada tarjeta. */
+const CARD_PENGUINS: PenguinVariant[] = ['wave', 'tulip', 'heart', 'sleep', 'celebrate', 'plain', 'heart', 'headphones'];
 import { href, type RouteName } from '../ui/router';
 
 const WELCOME_KEY = 'gesture-lab.welcome.v1';
@@ -81,7 +84,7 @@ export function hubView(root: HTMLElement, app: App): () => void {
       'a',
       { class: 'exp-card', href: cardHref(c.route), style: `--i:${i};--c1:${c1};--c2:${c2}` },
       h('span', { class: 'exp-card-shine', 'aria-hidden': 'true' }),
-      h('span', { class: 'exp-card-peek', 'aria-hidden': 'true', html: penguin({ size: 46, wave: i % 2 === 0, bow: i % 2 === 1 }) }),
+      h('span', { class: 'exp-card-peek', 'aria-hidden': 'true', html: penguin({ size: 46, variant: CARD_PENGUINS[i % CARD_PENGUINS.length], bow: i % 3 === 1 }) }),
       h('span', { class: 'exp-card-icon', html: icon(c.icon, 26) }),
       h('h3', {}, c.title),
       h('p', {}, c.text),
@@ -232,7 +235,7 @@ export function hubView(root: HTMLElement, app: App): () => void {
     h(
       'footer',
       { class: 'hub-foot' },
-      h('div', { class: 'foot-penguins', 'aria-hidden': 'true', html: penguin({ size: 40, wave: true }) + penguin({ size: 40, bow: true }) }),
+      h('div', { class: 'foot-penguins', 'aria-hidden': 'true', html: penguin({ size: 40, variant: 'tulip' }) + penguin({ size: 46, variant: 'heart', bow: true }) + penguin({ size: 40, variant: 'wave' }) }),
       h('p', { html: `${icon('eye', 16)} <span>Todo el video se procesa en este dispositivo. Nada se graba ni se envía.</span>` }),
       h('nav', { class: 'row', 'aria-label': 'Más opciones' }, welcomeBtn, h('a', { href: '#/recuerdos' }, 'Cargar recuerdos'), sim ? h('a', { href: location.pathname + '#/' }, 'Usar la cámara') : h('a', { href: app.replayHref('inicio') }, 'Modo simulación'), h('a', { href: '#/lab' }, 'Laboratorio')),
     ),

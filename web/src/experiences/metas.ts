@@ -30,20 +30,6 @@ export const ALBUM_META: ExperienceMeta = {
   ],
 };
 
-export const RAIN_META: ExperienceMeta = {
-  id: 'lluvia',
-  title: 'Lluvia de frases',
-  legend: [
-    { gesture: 'open_palm', text: 'Pon la mano abierta bajo la lluvia para atrapar frases.' },
-    { gesture: 'pinch', text: 'Pellizca una frase para leerla de cerca.' },
-  ],
-};
-
-export const MUSIC_META: ExperienceMeta = {
-  id: 'musica',
-  title: 'Nuestra música',
-  legend: [
-    { gesture: 'open_palm', text: 'Mano abierta para pausar o reanudar.' },
-    { gesture: 'peace', text: 'Paz para pasar a la siguiente canción.' },
-  ],
-};
+// Lluvia y Música definen su propia leyenda junto a su implementación.
+export { RAIN_META } from './rain/meta';
+export { MUSIC_META } from './music/meta';

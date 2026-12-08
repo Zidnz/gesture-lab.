@@ -6,6 +6,8 @@ import { SequenceDetector } from '../../core/sequence';
 import { GESTURE_NAMES } from '../../core/types';
 import { Disposer, h, prefersReducedMotion } from '../../ui/dom';
 import { handIcon, icon } from '../../ui/icons';
+import { pickPhrase } from '../../personal/phrases';
+import { PhraseBanner } from '../fx/phrase';
 import type { Experience, ExperienceContext } from '../types';
 
 export class SecretExperience implements Experience {
@@ -39,8 +41,14 @@ export class SecretExperience implements Experience {
       }
     });
     const panel = h('section', { class: 'seq-panel glass', 'aria-label': 'Candado de gestos' }, h('span', { class: 'seq-lock', html: icon('lock', 26) }), dotList, message, h('div', { class: 'row seq-actions' }, hintBtn), hintBox);
-    hud.append(panel);
-    this.d.add(() => panel.remove());
+    // Una frase al completar cada paso.
+    const banner = new PhraseBanner('seq-phrase');
+    let lastPhrase: string | undefined;
+    hud.append(panel, banner.el);
+    this.d.add(() => {
+      panel.remove();
+      banner.el.remove();
+    });
 
     const setRing = (i: number, p: number) => dots[i]?.querySelector<HTMLElement>('.seq-ring')?.style.setProperty('--p', p.toFixed(3));
     const resetDots = () =>
@@ -61,8 +69,13 @@ export class SecretExperience implements Experience {
           } else if (ev.type === 'progress') {
             dots.forEach((dd, i) => dd.classList.toggle('is-done', i < ev.step));
             lastProgressStep = ev.step;
-            if (ev.step < steps.length) message.textContent = ev.step === 1 ? 'Bien, sigue' : 'Vas muy bien';
+            if (ev.step < steps.length) {
+              message.textContent = ev.step === 1 ? 'Bien, sigue' : 'Vas muy bien';
+              lastPhrase = pickPhrase(personal.phrases ?? [], lastPhrase);
+              banner.show(lastPhrase);
+            }
           } else if (ev.type === 'mismatch') {
+            banner.hide();
             panel.classList.remove('is-shaking');
             void panel.offsetWidth;
             panel.classList.add('is-shaking');
@@ -76,6 +89,7 @@ export class SecretExperience implements Experience {
             lastProgressStep = 0;
           } else if (ev.type === 'complete') {
             unlocked = true;
+            banner.hide();
             message.textContent = 'Abierto';
             panel.classList.add('is-open');
             window.setTimeout(() => this.showLetter(ctx), prefersReducedMotion() ? 0 : 500);

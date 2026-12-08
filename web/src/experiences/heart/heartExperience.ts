@@ -211,6 +211,15 @@ export class HeartExperience implements Experience {
     btn.addEventListener('click', explode);
     hud.append(btn);
     this.d.add(() => btn.remove());
+    // Deslizar lo hace girar rápido en esa dirección; el aplauso lo hace estallar.
+    this.d.add(
+      engine.bus.on('swipe', (e) => {
+        if (e.label === 'pinch') return;
+        if (e.dir === 'left' || e.dir === 'right') velY = e.dir === 'right' ? 9 : -9;
+        else velX = e.dir === 'down' ? 6 : -6;
+      }),
+    );
+    this.d.add(engine.bus.on('clap', () => explode()));
 
     const pinchPoint = (hand: TrackedHand): [number, number] => {
       const [ax, ay] = pt(hand, 4);

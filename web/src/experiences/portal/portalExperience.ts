@@ -121,6 +121,7 @@ export class PortalExperience implements Experience {
   readonly legend = [
     { gesture: 'point' as const, text: 'Con las dos manos haz una L (índice arriba, pulgar abierto): las puntas de pulgares e índices son las esquinas del marco.' },
     { gesture: 'peace' as const, text: 'Haz la señal de paz para cambiar de foto o de filtro.' },
+    { gesture: 'open_palm' as const, special: 'swipe' as const, text: 'También puedes deslizar una mano a un lado para cambiar.' },
   ];
 
   private d = new Disposer();
@@ -224,6 +225,13 @@ export class PortalExperience implements Experience {
     this.d.add(
       engine.bus.on('gesture', (e) => {
         if (e.label === 'peace') go(1);
+      }),
+    );
+    // Deslizar también cambia de contenido: a la izquierda el siguiente, a la derecha el anterior.
+    this.d.add(
+      engine.bus.on('swipe', (e) => {
+        if (e.dir === 'left') go(1);
+        else if (e.dir === 'right') go(-1);
       }),
     );
 

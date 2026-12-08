@@ -42,7 +42,7 @@ const CARDS: { route: RouteName; title: string; text: string; icon: keyof typeof
   { route: 'manos', title: 'Corazón con las manos', text: 'Haz un corazón con las dos manos y mira lo que pasa. Aplaude para pedir más.', icon: 'hands', gestures: ['heart_hands', 'clap'] },
   { route: 'album', title: 'Nuestro álbum', text: 'Las fotos como un libro: desliza para pasar de página y pellizca para acercarte.', icon: 'album', gestures: ['swipe', 'pinch', 'peace'] },
   { route: 'lluvia', title: 'Lluvia de frases', text: 'Frases que caen como lluvia. Atrápalas con la mano abierta.', icon: 'rain', gestures: ['open_palm', 'pinch'] },
-  { route: 'musica', title: 'Nuestra música', text: 'Nuestras canciones, controladas con las manos.', icon: 'music', gestures: ['open_palm', 'peace'] },
+  { route: 'musica', title: 'Nuestra música', text: 'Un piano en el aire y nuestras canciones, controladas con las manos.', icon: 'music', gestures: ['point', 'peace', 'swipe'] },
 ];
 
 const GUIDE: CardGesture[] = ['open_palm', 'point', 'pinch', 'peace', 'thumbs_up', 'fist', 'heart_hands', 'swipe', 'clap'];

@@ -156,7 +156,7 @@ export class SpotifyMode {
     } catch (err) {
       if (this.gone) return;
       const text = err instanceof Error ? err.message : 'No se pudo cargar Spotify.';
-      this.embedWrap.replaceChildren(h('div', { class: 'music-yt-placeholder' }, h('h2', {}, 'Spotify no está disponible'), h('p', {}, text), h('p', { class: 'music-warn' }, 'Puedes seguir con el theremín mientras tanto.')));
+      this.embedWrap.replaceChildren(h('div', { class: 'music-yt-placeholder' }, h('h2', {}, 'Spotify no está disponible'), h('p', {}, text), h('p', { class: 'music-warn' }, 'Puedes seguir con el piano mientras tanto.')));
       this.msg.textContent = '';
     }
   }

@@ -1,6 +1,6 @@
 /**
  * Mensaje secreto: una secuencia de gestos configurable desbloquea una carta que se
- * escribe con efecto de máquina de escribir. Muestra el avance y avisa cuando hay un error.
+ * abre con un sobre lila y aparece párrafo por párrafo. Muestra el avance y avisa cuando hay un error.
  */
 import { SequenceDetector } from '../../core/sequence';
 import { GESTURE_NAMES } from '../../core/types';
@@ -8,6 +8,7 @@ import { Disposer, h, prefersReducedMotion } from '../../ui/dom';
 import { handIcon, icon } from '../../ui/icons';
 import { penguin } from '../../ui/penguin';
 import { pickPhrase } from '../../personal/phrases';
+import { tulip, TULIP_COLORS } from '../../ui/tulip';
 import { PhraseBanner } from '../fx/phrase';
 import type { Experience, ExperienceContext } from '../types';
 import './secret.css';
@@ -121,22 +122,58 @@ export class SecretExperience implements Experience {
   private showLetter(ctx: ExperienceContext): void {
     const { personal, hud } = ctx;
     const letter = personal.letter;
-    const typed = h('div', { class: 'letter-body', 'aria-hidden': 'true' });
-    const full = h('div', { class: 'visually-hidden' }, letter.body);
-    const skip = h('button', { class: 'btn btn-ghost btn-sm', type: 'button' }, 'Mostrar todo');
-    const again = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', hidden: true }, 'Leer de nuevo');
-    const sign = letter.signature || personal.fromName;
-    const signature = h('p', { class: 'letter-sign' }, sign ? sign : '');
-    const card = h(
-      'article',
-      { class: 'letter', 'aria-labelledby': 'letter-title' },
-      h('h2', { id: 'letter-title', class: 'letter-title' }, letter.title || 'Para ti'),
-      typed,
-      full,
-      signature,
-      h('div', { class: 'row letter-actions' }, skip, again, h('a', { class: 'btn btn-primary btn-sm', href: '#/' }, 'Volver al inicio')),
+    const reduced = prefersReducedMotion();
+    // Párrafos separados por línea en blanco; el primero, si es corto, es el saludo manuscrito.
+    const paras = letter.body
+      .split(/\n\s*\n/)
+      .map((t) => t.trim())
+      .filter(Boolean);
+    const greeting = paras.length > 1 && paras[0]!.length <= 40 ? paras.shift()! : null;
+    const body = h(
+      'div',
+      { class: 'letter-body' },
+      ...paras.map((t, i) => {
+        const p = h('p', { class: 'letter-p', style: `--i:${i}` });
+        // "13 meses" (y cualquier "N meses") se destaca; el texto no se modifica.
+        for (const part of t.split(/(\d+\s+meses)/i)) {
+          if (!part) continue;
+          p.append(/^\d+\s+meses$/i.test(part) ? h('mark', { class: 'letter-hl' }, part) : document.createTextNode(part));
+        }
+        return p;
+      }),
     );
-    const envelope = h('div', { class: 'envelope', 'aria-hidden': 'true' }, h('div', { class: 'envelope-back' }), h('div', { class: 'envelope-flap' }), h('div', { class: 'envelope-front' }));
+    const again = h('button', { class: 'btn btn-ghost btn-sm', type: 'button' }, 'Leer de nuevo');
+    const sign = letter.signature || personal.fromName;
+    const tulipBorder = (side: 'l' | 'r') =>
+      h(
+        'div',
+        { class: `letter-tulips letter-tulips-${side}`, 'aria-hidden': 'true' },
+        ...[0, 1, 2].map((k) => {
+          const [c1, c2] = TULIP_COLORS[(k + (side === 'l' ? 0 : 2)) % TULIP_COLORS.length]!;
+          return h('span', { html: tulip({ size: 70 + k * 16, petal: c1, light: c2, stem: 0.8 + k * 0.15 }) });
+        }),
+      );
+    const paper = h(
+      'div',
+      { class: 'letter-paper' },
+      h('h2', { id: 'letter-title', class: 'letter-title' }, letter.title || 'Para ti'),
+      greeting ? h('p', { class: 'letter-greeting' }, greeting) : null,
+      body,
+      sign ? h('p', { class: 'letter-sign' }, sign) : null,
+      h('div', { class: 'row letter-actions' }, again, h('a', { class: 'btn btn-primary btn-sm', href: '#/' }, 'Volver al inicio')),
+    );
+    const scroller = h('div', { class: 'letter-scroll', tabindex: '-1' }, paper);
+    const card = h('article', { class: 'letter', 'aria-labelledby': 'letter-title' }, h('span', { class: 'letter-shine', 'aria-hidden': 'true' }), scroller, tulipBorder('l'), tulipBorder('r'));
+    // Sobre lila con sello de lacre en forma de corazón que se parte en dos al abrirse.
+    const envelope = h(
+      'div',
+      { class: 'envelope', 'aria-hidden': 'true' },
+      h('div', { class: 'envelope-back' }),
+      h('div', { class: 'envelope-peek' }),
+      h('div', { class: 'envelope-front' }),
+      h('div', { class: 'envelope-flap' }),
+      h('div', { class: 'envelope-seal' }, h('span', { class: 'seal-half seal-l', html: icon('heart', 44) }), h('span', { class: 'seal-half seal-r', html: icon('heart', 44) })),
+    );
     const hearts = h('div', { class: 'float-hearts', 'aria-hidden': 'true' }, ...Array.from({ length: 14 }, (_, i) => h('span', { style: `--x:${(i * 37) % 100}%;--d:${(i % 5) * 0.35}s;--s:${0.6 + (i % 4) * 0.25}`, html: icon('heart', 22) })));
     // Lluvia de pétalos lila y corazones pequeños (solo CSS, 22 elementos).
     const petals = h(
@@ -145,7 +182,7 @@ export class SecretExperience implements Experience {
       ...Array.from({ length: 22 }, (_, i) =>
         h('span', {
           class: i % 3 === 0 ? 'petal-heart' : 'petal',
-          style: `--x:${(i * 47 + 7) % 100}%;--d:${((i * 0.37) % 4).toFixed(2)}s;--t:${(5 + (i % 4) * 1.1).toFixed(1)}s;--w:${10 + (i % 3) * 5}px;--sx:${(i % 2 ? 1 : -1) * (20 + (i % 5) * 12)}px`,
+          style: `--x:${(i * 47 + 7) % 100}%;--d:${((i * 0.37) % 4).toFixed(2)}s;--t:${(7 + (i % 4) * 1.4).toFixed(1)}s;--w:${10 + (i % 3) * 5}px;--sx:${(i % 2 ? 1 : -1) * (20 + (i % 5) * 12)}px`,
           html: i % 3 === 0 ? icon('heart', 18) : '',
         }),
       ),
@@ -155,35 +192,14 @@ export class SecretExperience implements Experience {
     hud.parentElement?.querySelector('.legend')?.classList.add('is-hidden');
     this.d.add(() => overlay.remove());
     requestAnimationFrame(() => overlay.classList.add('is-in'));
+    this.typing = window.setTimeout(() => scroller.focus({ preventScroll: true }), reduced ? 0 : 2200);
 
-    const text = letter.body;
-    let i = 0;
-    const finish = () => {
-      window.clearTimeout(this.typing);
-      typed.textContent = text;
-      typed.classList.add('is-done');
-      skip.hidden = true;
-      again.hidden = false;
-      signature.classList.add('is-in');
-    };
-    const step = () => {
-      if (i >= text.length) return finish();
-      i++;
-      typed.textContent = text.slice(0, i);
-      const ch = text[i - 1]!;
-      const delay = ch === '\n' ? 260 : '.,;:!?'.includes(ch) ? 180 : ch === ' ' ? 25 : 34 + Math.random() * 30;
-      this.typing = window.setTimeout(step, delay);
-    };
-    skip.addEventListener('click', finish);
     again.addEventListener('click', () => {
-      i = 0;
-      typed.classList.remove('is-done');
-      signature.classList.remove('is-in');
-      skip.hidden = false;
-      again.hidden = true;
-      step();
+      scroller.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+      // Reinicia la aparición por párrafos.
+      card.classList.remove('is-replay');
+      void card.offsetWidth;
+      card.classList.add('is-replay');
     });
-    if (prefersReducedMotion()) finish();
-    else this.typing = window.setTimeout(step, 1300);
   }
 }

@@ -9,11 +9,9 @@ import { Disposer, h } from '../ui/dom';
 import { handIcon, icon, SPECIAL_NAMES, specialIcon, type ICONS, type SpecialIcon } from '../ui/icons';
 import { mountHandNav } from '../ui/handNav';
 import { openModal } from '../ui/modal';
-import { penguin, type PenguinVariant } from '../ui/penguin';
-
-/** Un pingüino distinto asomándose en cada tarjeta. */
-const CARD_PENGUINS: PenguinVariant[] = ['wave', 'tulip', 'heart', 'sleep', 'celebrate', 'plain', 'heart', 'headphones'];
+import { mountLoveSecret } from '../ui/loveSecret';
 import { href, type RouteName } from '../ui/router';
+import { tulip, TULIP_COLORS } from '../ui/tulip';
 
 const WELCOME_KEY = 'gesture-lab.welcome.v1';
 
@@ -64,6 +62,8 @@ export function hubView(root: HTMLElement, app: App): () => void {
   const p = app.personal;
   const handNav = mountHandNav(app, 'inicio');
   d.add(handNav.dispose);
+  // Sorpresa oculta: solo reacciona si la cámara del inicio está activa (llegan cuadros).
+  d.add(mountLoveSecret(app.engine, app.personal));
   const name = p.herName.trim();
 
   const counterMain = h('p', { class: 'counter-main' });
@@ -87,7 +87,6 @@ export function hubView(root: HTMLElement, app: App): () => void {
       'a',
       { class: 'exp-card', href: cardHref(c.route), style: `--i:${i};--c1:${c1};--c2:${c2}` },
       h('span', { class: 'exp-card-shine', 'aria-hidden': 'true' }),
-      h('span', { class: 'exp-card-peek', 'aria-hidden': 'true', html: penguin({ size: 46, variant: CARD_PENGUINS[i % CARD_PENGUINS.length], bow: i % 3 === 1 }) }),
       h('span', { class: 'exp-card-icon', html: icon(c.icon, 26) }),
       h('h3', {}, c.title),
       h('p', {}, c.text),
@@ -158,13 +157,33 @@ export function hubView(root: HTMLElement, app: App): () => void {
     stars.append(h('span', { style: `left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--d:${(i % 7) * 0.6}s;--s:${1 + (i % 3)}px` }));
   }
 
+  // Jardín de tulipanes que crece desde la base del hero y se mece; posiciones deterministas.
+  const garden = h(
+    'div',
+    { class: 'hero-garden', 'aria-hidden': 'true' },
+    ...Array.from({ length: 11 }, (_, i) => {
+      const [c1, c2] = TULIP_COLORS[(i * 2) % TULIP_COLORS.length]!;
+      const x = (i / 10) * 100;
+      const tall = 0.75 + ((i * 7) % 5) * 0.14;
+      return h('span', { class: 'garden-tulip', style: `--x:${x.toFixed(1)}%;--g:${(0.15 + (i % 5) * 0.14).toFixed(2)}s;--sw:${(3.6 + (i % 4) * 0.7).toFixed(1)}s;--z:${i % 3}`, html: tulip({ size: 150, petal: c1, light: c2, stem: tall }) });
+    }),
+  );
+  // Pétalos que caen lentamente sobre el hero.
+  const petalsFall = h(
+    'div',
+    { class: 'hero-petals', 'aria-hidden': 'true' },
+    ...Array.from({ length: 14 }, (_, i) =>
+      h('span', { style: `--x:${((i * 53 + 11) % 100).toFixed(0)}%;--d:${((i * 0.83) % 9).toFixed(2)}s;--t:${(9 + (i % 5) * 1.6).toFixed(1)}s;--w:${8 + (i % 3) * 4}px;--sx:${(i % 2 ? 1 : -1) * (30 + (i % 4) * 18)}px;--c:${TULIP_COLORS[i % TULIP_COLORS.length]![0]}` }),
+    ),
+  );
+
   const hero = h(
     'section',
     { class: 'hub-hero' },
     h(
       'div',
       { class: 'hero-copy' },
-      h('p', { class: 'eyebrow hero-eyebrow', html: `${penguin({ size: 22, bow: true })}<span>${p.fromName ? `De ${escapeHtml(p.fromName)}, con cariño` : 'Un regalo hecho a mano'}</span>` }),
+      h('p', { class: 'eyebrow hero-eyebrow', html: `${icon('heart', 16)}<span>${p.fromName ? `De ${escapeHtml(p.fromName)}, con cariño` : 'Un regalo hecho a mano'}</span>` }),
       name
         ? h('h1', { class: 'hub-title' }, h('span', { class: 'hub-title-hola' }, 'Hola,'), ' ', h('span', { class: 'hub-title-name' }, name))
         : h('h1', { class: 'hub-title' }, h('span', { class: 'hub-title-name' }, 'Hola')),
@@ -174,7 +193,8 @@ export function hubView(root: HTMLElement, app: App): () => void {
       originNote,
     ),
     heroArt,
-    h('div', { class: 'hero-walk', 'aria-hidden': 'true', html: `<span class="hero-family">${penguin({ size: 30, variant: 'tulip' })}${penguin({ size: 36, variant: 'heart', bow: true })}${penguin({ size: 28 })}</span>` }),
+    garden,
+    petalsFall,
   );
 
   if (!reduced && finePointer) {
@@ -238,7 +258,7 @@ export function hubView(root: HTMLElement, app: App): () => void {
     h(
       'footer',
       { class: 'hub-foot' },
-      h('div', { class: 'foot-penguins', 'aria-hidden': 'true', html: penguin({ size: 40, variant: 'tulip' }) + penguin({ size: 46, variant: 'heart', bow: true }) + penguin({ size: 40, variant: 'wave' }) }),
+      h('div', { class: 'foot-tulips', 'aria-hidden': 'true', html: [0, 1, 2].map((i) => tulip({ size: 54, petal: TULIP_COLORS[i]![0], light: TULIP_COLORS[i]![1], stem: 0.8 })).join('') }),
       h('p', { html: `${icon('eye', 16)} <span>Todo el video se procesa en este dispositivo. Nada se graba ni se envía.</span>` }),
       h('nav', { class: 'row', 'aria-label': 'Más opciones' }, welcomeBtn, h('a', { href: '#/recuerdos' }, 'Cargar recuerdos'), sim ? h('a', { href: location.pathname + '#/' }, 'Usar la cámara') : h('a', { href: app.replayHref('inicio') }, 'Modo simulación'), h('a', { href: '#/lab' }, 'Laboratorio')),
     ),

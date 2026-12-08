@@ -25,7 +25,8 @@ export function labView(root: HTMLElement, app: App): () => void {
 
   const stage = new Stage();
   const stageStatus = h('div', { class: 'lab-stage-status' });
-  const stageCard = h('div', { class: 'lab-stage card' }, stage.el, stageStatus);
+  const stageBanner = h('div', { class: 'lab-stage-banner', role: 'alert', hidden: true }, h('strong', {}, 'Señal de ayuda detectada'), h('span', {}, 'Alerta local, solo en esta pantalla'));
+  const stageCard = h('div', { class: 'lab-stage card' }, stage.el, stageStatus, stageBanner);
 
   // Etiqueta actual y barras de probabilidad.
   const labelIcon = h('span', { class: 'lab-label-icon' });
@@ -90,7 +91,7 @@ export function labView(root: HTMLElement, app: App): () => void {
 
   // Señal de ayuda.
   const helpSteps = h('ol', { class: 'help-steps' }, h('li', { 'data-step': '0', html: `${handIcon('palm_thumb_tucked', 44)}<span>Palma con el pulgar doblado</span>` }), h('li', { 'data-step': '1', html: `${handIcon('fist_over_thumb', 44)}<span>Dedos cerrados sobre el pulgar</span>` }));
-  const helpAlert = h('div', { class: 'help-alert', role: 'alert', hidden: true }, h('strong', {}, 'Señal de ayuda detectada'), h('span', {}, 'Alerta solo visual y local. No se envió nada a ninguna red.'));
+  const helpAlert = h('div', { class: 'help-alert', hidden: true }, h('strong', {}, 'Señal de ayuda detectada'), h('span', {}, 'Alerta solo visual y local. No se envió nada a ninguna red.'));
   let helpTimer = 0;
   d.add(() => window.clearTimeout(helpTimer));
   d.add(
@@ -100,10 +101,12 @@ export function labView(root: HTMLElement, app: App): () => void {
       if (ev.type === 'timeout') helpSteps.querySelectorAll('li').forEach((li) => li.classList.remove('is-done'));
       if (ev.type === 'complete') {
         helpAlert.hidden = false;
+        stageBanner.hidden = false;
         stageCard.classList.add('is-alert');
         window.clearTimeout(helpTimer);
         helpTimer = window.setTimeout(() => {
           helpAlert.hidden = true;
+          stageBanner.hidden = true;
           stageCard.classList.remove('is-alert');
           helpSteps.querySelectorAll('li').forEach((li) => li.classList.remove('is-done'));
         }, 4000);
@@ -122,17 +125,7 @@ export function labView(root: HTMLElement, app: App): () => void {
     h(
       'main',
       { class: 'lab-grid' },
-      h('section', { class: 'lab-main' }, stageCard, h('div', { class: 'lab-metrics card' }, h('div', {}, h('span', { class: 'muted small' }, 'FPS'), metrics.fps), h('div', {}, h('span', { class: 'muted small' }, 'Inferencia'), metrics.inf), h('div', {}, h('span', { class: 'muted small' }, 'Manos'), metrics.hands), h('div', {}, h('span', { class: 'muted small' }, 'Fuente'), metrics.src))),
-      h(
-        'aside',
-        { class: 'lab-side' },
-        h('section', { class: 'card lab-label', 'aria-live': 'polite' }, labelIcon, h('div', {}, labelText, labelConf)),
-        h('section', { class: 'card' }, h('h2', { class: 'card-title' }, 'Probabilidad por clase'), h('ul', { class: 'bars' }, ...bars.map((b) => b.row))),
-        h('section', { class: 'card' }, h('h2', { class: 'card-title' }, 'Clasificador'), h('label', { for: 'clf', class: 'field-label' }, 'Clasificador activo'), clfSelect, h('div', { class: 'row' }, fileBtn, fileInput), modelInfo, h('label', { for: 'cam', class: 'field-label' }, 'Cámara'), camSelect, scenarioLinks),
-        h('section', { class: 'card' }, h('h2', { class: 'card-title' }, 'Señal de ayuda'), h('p', { class: 'small muted' }, 'Signal for Help: palma con el pulgar doblado y luego cerrar los dedos sobre el pulgar.'), helpSteps, helpAlert),
-      ),
-    ),
-    h(
+      h('section', { class: 'lab-main' }, stageCard, h('div', { class: 'lab-metrics card' }, h('div', {}, h('span', { class: 'muted small' }, 'FPS'), metrics.fps), h('div', {}, h('span', { class: 'muted small' }, 'Inferencia'), metrics.inf), h('div', {}, h('span', { class: 'muted small' }, 'Manos'), metrics.hands), h('div', {}, h('span', { class: 'muted small' }, 'Fuente'), metrics.src)), h(
       'section',
       { class: 'lab-ethics card' },
       h('h2', { class: 'card-title' }, 'Límites éticos'),
@@ -143,6 +136,15 @@ export function labView(root: HTMLElement, app: App): () => void {
         h('li', {}, 'La detección de la señal de ayuda es una demostración: solo muestra una alerta en pantalla y no avisa a nadie. No sustituye a servicios de emergencia.'),
         h('li', {}, 'Los gestos los inicia la persona usuaria. Esta herramienta no está pensada para vigilar a terceros.'),
         h('li', {}, 'La precisión depende de la luz, el encuadre y la mano de cada persona; las reglas geométricas fallan más que un modelo entrenado con datos propios.'),
+      ),
+    )),
+      h(
+        'aside',
+        { class: 'lab-side' },
+        h('section', { class: 'card lab-label', 'aria-live': 'polite' }, labelIcon, h('div', {}, labelText, labelConf)),
+        h('section', { class: 'card' }, h('h2', { class: 'card-title' }, 'Probabilidad por clase'), h('ul', { class: 'bars' }, ...bars.map((b) => b.row))),
+        h('section', { class: 'card' }, h('h2', { class: 'card-title' }, 'Clasificador'), h('label', { for: 'clf', class: 'field-label' }, 'Clasificador activo'), clfSelect, h('div', { class: 'row' }, fileBtn, fileInput), modelInfo, h('label', { for: 'cam', class: 'field-label' }, 'Cámara'), camSelect, scenarioLinks),
+        h('section', { class: 'card' }, h('h2', { class: 'card-title' }, 'Señal de ayuda'), h('p', { class: 'small muted' }, 'Signal for Help: palma con el pulgar doblado y luego cerrar los dedos sobre el pulgar.'), helpSteps, helpAlert),
       ),
     ),
   );

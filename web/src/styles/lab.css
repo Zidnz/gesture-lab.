@@ -167,8 +167,22 @@
 .help-alert[hidden] {
   display: none;
 }
-.lab-ethics {
-  margin-top: var(--space-5);
+.lab-stage-banner {
+  position: absolute;
+  left: 50%;
+  top: var(--space-4);
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--danger);
+  color: #fff;
+  box-shadow: var(--shadow);
+  font-size: var(--text-sm);
+}
+.lab-stage-banner strong {
+  font-size: var(--text-lg);
 }
 .lab-ethics ul {
   margin: 0;

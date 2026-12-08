@@ -41,9 +41,16 @@ Rama `agent/web`. Este archivo se actualiza en cada hito.
   - Libera geometrías, materiales, texturas y el contexto WebGL al salir.
   - Capturas: `m5-corazon.png`, `m5-corazon-estallido.png`.
 
+- **M6 — Laboratorio** (`#/lab`, tema lab)
+  - Landmarks en vivo por mano, etiqueta estable y cruda, barras de probabilidad por clase, fps, latencia de inferencia, número de manos y delegado (GPU/CPU).
+  - Cambio Reglas / Modelo propio: `model.json` por selector de archivo o automático desde `models/model.json` si existe (validación con mensajes claros). Selector de cámara.
+  - Detector de la señal de ayuda (secuencia del contrato) con alerta visual en el escenario; nada se envía a la red. Texto de límites éticos.
+  - Comprobación del camino real con la cámara falsa de Chrome (`scripts/camera_check.py`): carga el wasm del mismo origen, descarga el `.task`, delegado GPU, bucle sin errores de consola. Captura `m5-camara-falsa-lab.png`. Sin manos reales: no verifica precisión.
+  - Capturas: `m6-lab.png`, `m6-lab-ayuda.png`.
+
 ## En curso
 
-- M6 Lab (ya funcional desde M1: falta pulir) y M7 Pages, README, pruebas de humo completas, pulido visual.
+- M7 Pages, README, pruebas de humo completas, pulido visual.
 
 ## Siguientes
 

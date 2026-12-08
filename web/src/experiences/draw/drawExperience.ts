@@ -9,6 +9,8 @@ import { icon } from '../../ui/icons';
 import { toast } from '../../ui/toast';
 import { drawHoldRing, HoldDetector, palmCenter, token } from '../hold';
 import type { Experience, ExperienceContext } from '../types';
+import { WriteMode } from './writeMode';
+import { MODE_CSS } from './writeStyles';
 
 interface Stroke {
   color: string;
@@ -47,6 +49,10 @@ export class DrawExperience implements Experience {
     { gesture: 'open_palm' as const, text: 'Sostén la mano abierta para borrar.' },
     { gesture: 'open_palm' as const, special: 'swipe' as const, text: 'O desliza la mano abierta hacia arriba para borrar de golpe.' },
     { gesture: 'thumbs_up' as const, text: 'Sostén el pulgar arriba para guardar la imagen.' },
+    { gesture: 'point' as const, text: 'Modo Escribir: una letra a la vez; baja el dedo o haz una pausa para que se reconozca.' },
+    { gesture: 'open_palm' as const, text: 'Modo Escribir: mano abierta pone un espacio.' },
+    { gesture: 'fist' as const, text: 'Modo Escribir: puño sostenido (o deslizar a la izquierda) borra la última letra.' },
+    { gesture: 'thumbs_up' as const, text: 'Modo Escribir: pulgar arriba termina la palabra.' },
   ];
 
   private d = new Disposer();
@@ -70,6 +76,8 @@ export class DrawExperience implements Experience {
   private save!: HoldDetector;
   private pointerStroke: Stroke | null = null;
   private brush: Brush = 'line';
+  private mode: 'draw' | 'write' = 'draw';
+  private writer: WriteMode | null = null;
 
   mount(ctx: ExperienceContext): void {
     this.ctx = ctx;
@@ -118,23 +126,63 @@ export class DrawExperience implements Experience {
       actions.remove();
     });
 
+    // Selector de modo: dibujo libre o escribir letras.
+    const modeStyle = h('style', {}, MODE_CSS);
+    document.head.append(modeStyle);
+    const drawTab = h('button', { type: 'button', 'aria-pressed': 'true' }, 'Dibujar');
+    const writeTab = h('button', { type: 'button', 'aria-pressed': 'false' }, 'Escribir');
+    const modeBar = h('div', { class: 'draw-mode glass', role: 'group', 'aria-label': 'Modo' }, drawTab, writeTab);
+    const setMode = (m: 'draw' | 'write') => {
+      if (m === this.mode) return;
+      this.mode = m;
+      drawTab.setAttribute('aria-pressed', String(m === 'draw'));
+      writeTab.setAttribute('aria-pressed', String(m === 'write'));
+      this.palette.classList.toggle('is-hidden', m === 'write');
+      actions.classList.toggle('is-hidden', m === 'write');
+      surface.style.display = m === 'write' ? 'none' : '';
+      this.liveCanvas.style.visibility = m === 'write' ? 'hidden' : '';
+      if (this.current) this.commit(this.current);
+      this.current = null;
+      this.currentSlot = -1;
+      if (m === 'write') {
+        this.writer = new WriteMode(ctx);
+        this.writer.mount();
+        hud.append(modeBar);
+      } else {
+        this.writer?.unmount();
+        this.writer = null;
+      }
+    };
+    drawTab.addEventListener('click', () => setMode('draw'));
+    writeTab.addEventListener('click', () => setMode('write'));
+    this.d.add(() => {
+      this.writer?.unmount();
+      this.writer = null;
+      modeBar.remove();
+      modeStyle.remove();
+    });
+    // Atajo para pruebas y capturas: ?modo=escribir abre directo el modo Escribir.
+    const startWrite = new URLSearchParams(location.search).get('modo') === 'escribir';
+
     // Gestos sostenidos.
-    this.erase = new HoldDetector('open_palm', 1000, () => this.eraseAll());
-    this.save = new HoldDetector('thumbs_up', 1200, () => void this.savePng());
+    this.erase = new HoldDetector('open_palm', 1000, () => this.mode === 'draw' && this.eraseAll());
+    this.save = new HoldDetector('thumbs_up', 1200, () => this.mode === 'draw' && void this.savePng());
     this.d.add(this.erase.bind(engine));
     this.d.add(this.save.bind(engine));
     this.d.add(engine.bus.on('frame', (f) => this.onFrame(f.hands)));
     // Deslizar la mano abierta hacia arriba borra todo (con el índice no, para no borrar al dibujar rápido).
     this.d.add(
       engine.bus.on('swipe', (e) => {
-        if (e.dir === 'up' && e.label === 'open_palm') this.eraseAll();
+        if (this.mode === 'draw' && e.dir === 'up' && e.label === 'open_palm') this.eraseAll();
       }),
     );
 
     // Respaldo con mouse o dedo sobre la pantalla.
     const surface = h('div', { class: 'draw-surface', 'aria-hidden': 'true' });
     hud.prepend(surface);
+    hud.append(modeBar);
     this.d.add(() => surface.remove());
+    if (startWrite) setMode('write');
     this.d.listen(surface, 'pointerdown', (e) => {
       const ev = e as PointerEvent;
       surface.setPointerCapture(ev.pointerId);
@@ -174,6 +222,7 @@ export class DrawExperience implements Experience {
   }
 
   private onFrame(hands: readonly TrackedHand[]): void {
+    if (this.mode !== 'draw') return;
     const { stage } = this.ctx;
     // Trazo con el índice.
     const drawer = hands.find((hh) => hh.label === 'point');
@@ -384,7 +433,7 @@ export class DrawExperience implements Experience {
         }
       }
     }
-    for (const det of [this.erase, this.save]) {
+    for (const det of this.mode === 'draw' ? [this.erase, this.save] : []) {
       if (det.hand && det.progress > 0) {
         const [x, y] = this.ctx.stage.toPx(...palmCenter(det.hand));
         drawHoldRing(c, x, y, 46, det.progress, det === this.erase ? token('--danger') : token('--success'));

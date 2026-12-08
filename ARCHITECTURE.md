@@ -34,14 +34,15 @@ La interfaz `Classifier` es la misma en web (TypeScript) y en desktop (Python): 
 
 ## Normalización (contrato crítico)
 
-Entrada: 21 landmarks en coordenadas de imagen normalizadas por MediaPipe (`x`, `y` en [0,1], `z` relativo) y la lateralidad (`"Left"` o `"Right"`, tal como la reporta MediaPipe).
+Entrada: 21 landmarks en coordenadas de imagen normalizadas por MediaPipe (`x`, `y` en [0,1], `z` relativo), la lateralidad (`"Left"` o `"Right"`, tal como la reporta MediaPipe) y `aspect` = ancho / alto del cuadro que procesó MediaPipe.
 
+0. Corregir aspecto (contrato v2): multiplicar `x` y `z` por `aspect`. MediaPipe mide `x` en anchos e `y` en altos; sin esto, la misma mano produce vectores distintos en una cámara 16:9 y en una 4:3, y un modelo entrenado con una resolución falla con otra.
 1. Trasladar: restar la muñeca (landmark 0) a todos los puntos.
 2. Espejar: si la lateralidad es `"Left"`, multiplicar `x` por -1, para que ambas manos compartan el mismo espacio.
 3. Escalar: dividir entre la distancia 3D de la muñeca (0) al nudillo medio (9). Si esa distancia es < 1e-6, devolver un vector de ceros.
 4. Aplanar en orden `[x0, y0, z0, x1, y1, z1, ..., x20, y20, z20]`: 63 floats.
 
-`contracts/normalize.py` es la referencia. Las implementaciones en TypeScript y en Python deben pasar **todos** los casos de `contracts/fixtures/normalize_cases.json` con tolerancia 1e-6.
+`contracts/normalize.py` es la referencia. Las implementaciones en TypeScript y en Python deben pasar **todos** los casos de `contracts/fixtures/normalize_cases.json` con tolerancia 1e-6. Los casos incluyen `aspect` 1, 16/9 y 4/3.
 
 ## Modelo exportado
 

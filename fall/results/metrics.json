@@ -1,14 +1,383 @@
 {
   "meta": {
+    "normal_minutes_adl": 4.31,
+    "normal_minutes_before_falls": 0.27,
     "window_s": 1.5,
     "min_recall_policy": 0.9,
     "k_consecutive": 2,
-    "seed": 42,
+    "repeated_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "reference_seed": 42,
     "n_windows": 4914,
     "n_sequences": 70,
-    "data": "UR Fall Detection Dataset, cam0 RGB, 30 caídas + 40 ADL (datos reales)"
+    "data": "UR Fall Detection Dataset, cam0 RGB, 30 caídas + 40 ADL (datos reales)",
+    "license": "Métricas derivadas del UR Fall Detection Dataset, CC BY-NC-SA 4.0",
+    "normal_time_note": "Actividad normal = ADL completas + tramo previo al inicio de cada caída"
   },
-  "results": {
+  "repeated": {
+    "umbrales": {
+      "detected": {
+        "median": 27.0,
+        "q1": 27.0,
+        "q3": 27.0,
+        "min": 27.0,
+        "max": 27.0,
+        "mean": 27.0,
+        "values": [
+          27.0,
+          27.0,
+          27.0,
+          27.0,
+          27.0,
+          27.0,
+          27.0,
+          27.0,
+          27.0,
+          27.0
+        ]
+      },
+      "false_alarms": {
+        "median": 13.0,
+        "q1": 13.0,
+        "q3": 13.0,
+        "min": 12.0,
+        "max": 14.0,
+        "mean": 13.0,
+        "values": [
+          12.0,
+          13.0,
+          13.0,
+          14.0,
+          13.0,
+          13.0,
+          12.0,
+          13.0,
+          13.0,
+          14.0
+        ]
+      },
+      "fa_per_hour": {
+        "median": 170.2,
+        "q1": 170.2,
+        "q3": 170.2,
+        "min": 157.1,
+        "max": 183.2,
+        "mean": 170.18,
+        "values": [
+          157.1,
+          170.2,
+          170.2,
+          183.2,
+          170.2,
+          170.2,
+          157.1,
+          170.2,
+          170.2,
+          183.2
+        ]
+      },
+      "latency_median_s": {
+        "median": 0.1,
+        "q1": 0.1,
+        "q3": 0.1,
+        "min": 0.1,
+        "max": 0.1,
+        "mean": 0.1,
+        "values": [
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1,
+          0.1
+        ]
+      },
+      "adl_seqs_with_alarm": {
+        "median": 13.0,
+        "q1": 13.0,
+        "q3": 13.0,
+        "min": 12.0,
+        "max": 14.0,
+        "mean": 13.0,
+        "values": [
+          12.0,
+          13.0,
+          13.0,
+          14.0,
+          13.0,
+          13.0,
+          12.0,
+          13.0,
+          13.0,
+          14.0
+        ]
+      },
+      "n_falls": 30,
+      "n_adl": 40,
+      "normal_minutes": 4.58,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "random_forest": {
+      "detected": {
+        "median": 28.0,
+        "q1": 26.0,
+        "q3": 28.0,
+        "min": 25.0,
+        "max": 28.0,
+        "mean": 27.1,
+        "values": [
+          25.0,
+          28.0,
+          26.0,
+          28.0,
+          28.0,
+          26.0,
+          28.0,
+          28.0,
+          28.0,
+          26.0
+        ]
+      },
+      "false_alarms": {
+        "median": 4.0,
+        "q1": 3.25,
+        "q3": 4.0,
+        "min": 3.0,
+        "max": 7.0,
+        "mean": 4.0,
+        "values": [
+          7.0,
+          3.0,
+          3.0,
+          4.0,
+          4.0,
+          3.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0
+        ]
+      },
+      "fa_per_hour": {
+        "median": 52.4,
+        "q1": 42.57,
+        "q3": 52.4,
+        "min": 39.3,
+        "max": 91.6,
+        "mean": 52.39,
+        "values": [
+          91.6,
+          39.3,
+          39.3,
+          52.4,
+          52.4,
+          39.3,
+          52.4,
+          52.4,
+          52.4,
+          52.4
+        ]
+      },
+      "latency_median_s": {
+        "median": -0.09,
+        "q1": -0.1,
+        "q3": -0.07,
+        "min": -0.17,
+        "max": -0.03,
+        "mean": -0.09,
+        "values": [
+          -0.17,
+          -0.1,
+          -0.07,
+          -0.1,
+          -0.03,
+          -0.07,
+          -0.13,
+          -0.1,
+          -0.08,
+          -0.07
+        ]
+      },
+      "adl_seqs_with_alarm": {
+        "median": 4.0,
+        "q1": 3.25,
+        "q3": 4.0,
+        "min": 3.0,
+        "max": 7.0,
+        "mean": 4.0,
+        "values": [
+          7.0,
+          3.0,
+          3.0,
+          4.0,
+          4.0,
+          3.0,
+          4.0,
+          4.0,
+          4.0,
+          4.0
+        ]
+      },
+      "n_falls": 30,
+      "n_adl": 40,
+      "normal_minutes": 4.58,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "gradient_boosting": {
+      "detected": {
+        "median": 28.0,
+        "q1": 27.25,
+        "q3": 28.0,
+        "min": 26.0,
+        "max": 29.0,
+        "mean": 27.8,
+        "values": [
+          26.0,
+          29.0,
+          27.0,
+          27.0,
+          28.0,
+          28.0,
+          29.0,
+          28.0,
+          28.0,
+          28.0
+        ]
+      },
+      "false_alarms": {
+        "median": 4.0,
+        "q1": 3.0,
+        "q3": 5.5,
+        "min": 2.0,
+        "max": 7.0,
+        "mean": 4.3,
+        "values": [
+          4.0,
+          2.0,
+          3.0,
+          3.0,
+          3.0,
+          4.0,
+          7.0,
+          4.0,
+          6.0,
+          7.0
+        ]
+      },
+      "fa_per_hour": {
+        "median": 52.4,
+        "q1": 39.3,
+        "q3": 71.97,
+        "min": 26.2,
+        "max": 91.6,
+        "mean": 56.3,
+        "values": [
+          52.4,
+          26.2,
+          39.3,
+          39.3,
+          39.3,
+          52.4,
+          91.6,
+          52.4,
+          78.5,
+          91.6
+        ]
+      },
+      "latency_median_s": {
+        "median": -0.13,
+        "q1": -0.13,
+        "q3": -0.1,
+        "min": -0.17,
+        "max": -0.1,
+        "mean": -0.12,
+        "values": [
+          -0.13,
+          -0.13,
+          -0.1,
+          -0.1,
+          -0.1,
+          -0.13,
+          -0.17,
+          -0.13,
+          -0.13,
+          -0.1
+        ]
+      },
+      "adl_seqs_with_alarm": {
+        "median": 4.0,
+        "q1": 3.0,
+        "q3": 5.5,
+        "min": 2.0,
+        "max": 7.0,
+        "mean": 4.3,
+        "values": [
+          4.0,
+          2.0,
+          3.0,
+          3.0,
+          3.0,
+          4.0,
+          7.0,
+          4.0,
+          6.0,
+          7.0
+        ]
+      },
+      "n_falls": 30,
+      "n_adl": 40,
+      "normal_minutes": 4.58,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    }
+  },
+  "reference": {
     "umbrales": {
       "n_falls": 30,
       "detected": 27,
@@ -73,6 +442,667 @@
         0.99,
         0.995
       ]
+    }
+  },
+  "per_seed": {
+    "0": {
+      "umbrales": {
+        "n_falls": 30,
+        "detected": 27,
+        "recall": 0.9,
+        "false_alarms": 12,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 157.1,
+        "fa_per_hour_ci95": [
+          81.2,
+          274.4
+        ],
+        "adl_seqs_with_alarm": 12,
+        "n_adl": 40,
+        "latency_median_s": 0.1,
+        "latency_p90_s": 0.27,
+        "thresholds_by_fold": [
+          0.25,
+          0.275
+        ]
+      },
+      "random_forest": {
+        "n_falls": 30,
+        "detected": 25,
+        "recall": 0.8333333333333334,
+        "false_alarms": 7,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 91.6,
+        "fa_per_hour_ci95": [
+          36.8,
+          188.8
+        ],
+        "adl_seqs_with_alarm": 7,
+        "n_adl": 40,
+        "latency_median_s": -0.17,
+        "latency_p90_s": -0.03,
+        "thresholds_by_fold": [
+          0.4,
+          0.425,
+          0.525,
+          0.85
+        ]
+      },
+      "gradient_boosting": {
+        "n_falls": 30,
+        "detected": 26,
+        "recall": 0.8666666666666667,
+        "false_alarms": 4,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 52.4,
+        "fa_per_hour_ci95": [
+          14.3,
+          134.0
+        ],
+        "adl_seqs_with_alarm": 4,
+        "n_adl": 40,
+        "latency_median_s": -0.13,
+        "latency_p90_s": -0.02,
+        "thresholds_by_fold": [
+          0.775,
+          0.875,
+          0.97,
+          0.995
+        ]
+      }
+    },
+    "1": {
+      "umbrales": {
+        "n_falls": 30,
+        "detected": 27,
+        "recall": 0.9,
+        "false_alarms": 13,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 170.2,
+        "fa_per_hour_ci95": [
+          90.6,
+          291.0
+        ],
+        "adl_seqs_with_alarm": 13,
+        "n_adl": 40,
+        "latency_median_s": 0.1,
+        "latency_p90_s": 0.23,
+        "thresholds_by_fold": [
+          0.25,
+          0.275
+        ]
+      },
+      "random_forest": {
+        "n_falls": 30,
+        "detected": 28,
+        "recall": 0.9333333333333333,
+        "false_alarms": 3,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 39.3,
+        "fa_per_hour_ci95": [
+          8.1,
+          114.8
+        ],
+        "adl_seqs_with_alarm": 3,
+        "n_adl": 40,
+        "latency_median_s": -0.1,
+        "latency_p90_s": 0.01,
+        "thresholds_by_fold": [
+          0.625,
+          0.675,
+          0.7,
+          0.775,
+          0.875
+        ]
+      },
+      "gradient_boosting": {
+        "n_falls": 30,
+        "detected": 29,
+        "recall": 0.9666666666666667,
+        "false_alarms": 2,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 26.2,
+        "fa_per_hour_ci95": [
+          3.2,
+          94.6
+        ],
+        "adl_seqs_with_alarm": 2,
+        "n_adl": 40,
+        "latency_median_s": -0.13,
+        "latency_p90_s": 0.07,
+        "thresholds_by_fold": [
+          0.725,
+          0.98,
+          0.99,
+          0.995
+        ]
+      }
+    },
+    "2": {
+      "umbrales": {
+        "n_falls": 30,
+        "detected": 27,
+        "recall": 0.9,
+        "false_alarms": 13,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 170.2,
+        "fa_per_hour_ci95": [
+          90.6,
+          291.0
+        ],
+        "adl_seqs_with_alarm": 13,
+        "n_adl": 40,
+        "latency_median_s": 0.1,
+        "latency_p90_s": 0.23,
+        "thresholds_by_fold": [
+          0.25,
+          0.275
+        ]
+      },
+      "random_forest": {
+        "n_falls": 30,
+        "detected": 26,
+        "recall": 0.8666666666666667,
+        "false_alarms": 3,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 39.3,
+        "fa_per_hour_ci95": [
+          8.1,
+          114.8
+        ],
+        "adl_seqs_with_alarm": 3,
+        "n_adl": 40,
+        "latency_median_s": -0.07,
+        "latency_p90_s": 0.0,
+        "thresholds_by_fold": [
+          0.675,
+          0.75,
+          0.775,
+          0.9
+        ]
+      },
+      "gradient_boosting": {
+        "n_falls": 30,
+        "detected": 27,
+        "recall": 0.9,
+        "false_alarms": 3,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 39.3,
+        "fa_per_hour_ci95": [
+          8.1,
+          114.8
+        ],
+        "adl_seqs_with_alarm": 3,
+        "n_adl": 40,
+        "latency_median_s": -0.1,
+        "latency_p90_s": -0.02,
+        "thresholds_by_fold": [
+          0.98,
+          0.99,
+          0.995
+        ]
+      }
+    },
+    "3": {
+      "umbrales": {
+        "n_falls": 30,
+        "detected": 27,
+        "recall": 0.9,
+        "false_alarms": 14,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 183.2,
+        "fa_per_hour_ci95": [
+          100.2,
+          307.4
+        ],
+        "adl_seqs_with_alarm": 14,
+        "n_adl": 40,
+        "latency_median_s": 0.1,
+        "latency_p90_s": 0.23,
+        "thresholds_by_fold": [
+          0.25,
+          0.275
+        ]
+      },
+      "random_forest": {
+        "n_falls": 30,
+        "detected": 28,
+        "recall": 0.9333333333333333,
+        "false_alarms": 4,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 52.4,
+        "fa_per_hour_ci95": [
+          14.3,
+          134.0
+        ],
+        "adl_seqs_with_alarm": 4,
+        "n_adl": 40,
+        "latency_median_s": -0.1,
+        "latency_p90_s": 0.04,
+        "thresholds_by_fold": [
+          0.25,
+          0.525,
+          0.775,
+          0.8,
+          0.825
+        ]
+      },
+      "gradient_boosting": {
+        "n_falls": 30,
+        "detected": 27,
+        "recall": 0.9,
+        "false_alarms": 3,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 39.3,
+        "fa_per_hour_ci95": [
+          8.1,
+          114.8
+        ],
+        "adl_seqs_with_alarm": 3,
+        "n_adl": 40,
+        "latency_median_s": -0.1,
+        "latency_p90_s": -0.02,
+        "thresholds_by_fold": [
+          0.2,
+          0.99,
+          0.995
+        ]
+      }
+    },
+    "4": {
+      "umbrales": {
+        "n_falls": 30,
+        "detected": 27,
+        "recall": 0.9,
+        "false_alarms": 13,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 170.2,
+        "fa_per_hour_ci95": [
+          90.6,
+          291.0
+        ],
+        "adl_seqs_with_alarm": 13,
+        "n_adl": 40,
+        "latency_median_s": 0.1,
+        "latency_p90_s": 0.25,
+        "thresholds_by_fold": [
+          0.25,
+          0.275
+        ]
+      },
+      "random_forest": {
+        "n_falls": 30,
+        "detected": 28,
+        "recall": 0.9333333333333333,
+        "false_alarms": 4,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 52.4,
+        "fa_per_hour_ci95": [
+          14.3,
+          134.0
+        ],
+        "adl_seqs_with_alarm": 4,
+        "n_adl": 40,
+        "latency_median_s": -0.03,
+        "latency_p90_s": 0.2,
+        "thresholds_by_fold": [
+          0.675,
+          0.75,
+          0.775,
+          0.85
+        ]
+      },
+      "gradient_boosting": {
+        "n_falls": 30,
+        "detected": 28,
+        "recall": 0.9333333333333333,
+        "false_alarms": 3,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 39.3,
+        "fa_per_hour_ci95": [
+          8.1,
+          114.8
+        ],
+        "adl_seqs_with_alarm": 3,
+        "n_adl": 40,
+        "latency_median_s": -0.1,
+        "latency_p90_s": 0.07,
+        "thresholds_by_fold": [
+          0.97,
+          0.98,
+          0.99
+        ]
+      }
+    },
+    "5": {
+      "umbrales": {
+        "n_falls": 30,
+        "detected": 27,
+        "recall": 0.9,
+        "false_alarms": 13,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 170.2,
+        "fa_per_hour_ci95": [
+          90.6,
+          291.0
+        ],
+        "adl_seqs_with_alarm": 13,
+        "n_adl": 40,
+        "latency_median_s": 0.1,
+        "latency_p90_s": 0.25,
+        "thresholds_by_fold": [
+          0.25,
+          0.275
+        ]
+      },
+      "random_forest": {
+        "n_falls": 30,
+        "detected": 26,
+        "recall": 0.8666666666666667,
+        "false_alarms": 3,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 39.3,
+        "fa_per_hour_ci95": [
+          8.1,
+          114.8
+        ],
+        "adl_seqs_with_alarm": 3,
+        "n_adl": 40,
+        "latency_median_s": -0.07,
+        "latency_p90_s": 0.02,
+        "thresholds_by_fold": [
+          0.525,
+          0.725,
+          0.775,
+          0.8,
+          0.9
+        ]
+      },
+      "gradient_boosting": {
+        "n_falls": 30,
+        "detected": 28,
+        "recall": 0.9333333333333333,
+        "false_alarms": 4,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 52.4,
+        "fa_per_hour_ci95": [
+          14.3,
+          134.0
+        ],
+        "adl_seqs_with_alarm": 4,
+        "n_adl": 40,
+        "latency_median_s": -0.13,
+        "latency_p90_s": 0.03,
+        "thresholds_by_fold": [
+          0.925,
+          0.98,
+          0.995
+        ]
+      }
+    },
+    "6": {
+      "umbrales": {
+        "n_falls": 30,
+        "detected": 27,
+        "recall": 0.9,
+        "false_alarms": 12,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 157.1,
+        "fa_per_hour_ci95": [
+          81.2,
+          274.4
+        ],
+        "adl_seqs_with_alarm": 12,
+        "n_adl": 40,
+        "latency_median_s": 0.1,
+        "latency_p90_s": 0.23,
+        "thresholds_by_fold": [
+          0.25,
+          0.275
+        ]
+      },
+      "random_forest": {
+        "n_falls": 30,
+        "detected": 28,
+        "recall": 0.9333333333333333,
+        "false_alarms": 4,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 52.4,
+        "fa_per_hour_ci95": [
+          14.3,
+          134.0
+        ],
+        "adl_seqs_with_alarm": 4,
+        "n_adl": 40,
+        "latency_median_s": -0.13,
+        "latency_p90_s": -0.02,
+        "thresholds_by_fold": [
+          0.575,
+          0.675,
+          0.7
+        ]
+      },
+      "gradient_boosting": {
+        "n_falls": 30,
+        "detected": 29,
+        "recall": 0.9666666666666667,
+        "false_alarms": 7,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 91.6,
+        "fa_per_hour_ci95": [
+          36.8,
+          188.8
+        ],
+        "adl_seqs_with_alarm": 7,
+        "n_adl": 40,
+        "latency_median_s": -0.17,
+        "latency_p90_s": 0.03,
+        "thresholds_by_fold": [
+          0.65,
+          0.825,
+          0.98,
+          0.99
+        ]
+      }
+    },
+    "7": {
+      "umbrales": {
+        "n_falls": 30,
+        "detected": 27,
+        "recall": 0.9,
+        "false_alarms": 13,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 170.2,
+        "fa_per_hour_ci95": [
+          90.6,
+          291.0
+        ],
+        "adl_seqs_with_alarm": 13,
+        "n_adl": 40,
+        "latency_median_s": 0.1,
+        "latency_p90_s": 0.25,
+        "thresholds_by_fold": [
+          0.25,
+          0.275
+        ]
+      },
+      "random_forest": {
+        "n_falls": 30,
+        "detected": 28,
+        "recall": 0.9333333333333333,
+        "false_alarms": 4,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 52.4,
+        "fa_per_hour_ci95": [
+          14.3,
+          134.0
+        ],
+        "adl_seqs_with_alarm": 4,
+        "n_adl": 40,
+        "latency_median_s": -0.1,
+        "latency_p90_s": 0.18,
+        "thresholds_by_fold": [
+          0.35,
+          0.75,
+          0.775,
+          0.825,
+          0.875
+        ]
+      },
+      "gradient_boosting": {
+        "n_falls": 30,
+        "detected": 28,
+        "recall": 0.9333333333333333,
+        "false_alarms": 4,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 52.4,
+        "fa_per_hour_ci95": [
+          14.3,
+          134.0
+        ],
+        "adl_seqs_with_alarm": 4,
+        "n_adl": 40,
+        "latency_median_s": -0.13,
+        "latency_p90_s": 0.06,
+        "thresholds_by_fold": [
+          0.225,
+          0.97,
+          0.98,
+          0.995
+        ]
+      }
+    },
+    "8": {
+      "umbrales": {
+        "n_falls": 30,
+        "detected": 27,
+        "recall": 0.9,
+        "false_alarms": 13,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 170.2,
+        "fa_per_hour_ci95": [
+          90.6,
+          291.0
+        ],
+        "adl_seqs_with_alarm": 13,
+        "n_adl": 40,
+        "latency_median_s": 0.1,
+        "latency_p90_s": 0.23,
+        "thresholds_by_fold": [
+          0.25,
+          0.275
+        ]
+      },
+      "random_forest": {
+        "n_falls": 30,
+        "detected": 28,
+        "recall": 0.9333333333333333,
+        "false_alarms": 4,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 52.4,
+        "fa_per_hour_ci95": [
+          14.3,
+          134.0
+        ],
+        "adl_seqs_with_alarm": 4,
+        "n_adl": 40,
+        "latency_median_s": -0.08,
+        "latency_p90_s": 0.0,
+        "thresholds_by_fold": [
+          0.5,
+          0.65,
+          0.675,
+          0.725,
+          0.85
+        ]
+      },
+      "gradient_boosting": {
+        "n_falls": 30,
+        "detected": 28,
+        "recall": 0.9333333333333333,
+        "false_alarms": 6,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 78.5,
+        "fa_per_hour_ci95": [
+          28.8,
+          170.9
+        ],
+        "adl_seqs_with_alarm": 6,
+        "n_adl": 40,
+        "latency_median_s": -0.13,
+        "latency_p90_s": 0.06,
+        "thresholds_by_fold": [
+          0.95,
+          0.96,
+          0.98,
+          0.995
+        ]
+      }
+    },
+    "9": {
+      "umbrales": {
+        "n_falls": 30,
+        "detected": 27,
+        "recall": 0.9,
+        "false_alarms": 14,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 183.2,
+        "fa_per_hour_ci95": [
+          100.2,
+          307.4
+        ],
+        "adl_seqs_with_alarm": 14,
+        "n_adl": 40,
+        "latency_median_s": 0.1,
+        "latency_p90_s": 0.25,
+        "thresholds_by_fold": [
+          0.25,
+          0.275
+        ]
+      },
+      "random_forest": {
+        "n_falls": 30,
+        "detected": 26,
+        "recall": 0.8666666666666667,
+        "false_alarms": 4,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 52.4,
+        "fa_per_hour_ci95": [
+          14.3,
+          134.0
+        ],
+        "adl_seqs_with_alarm": 4,
+        "n_adl": 40,
+        "latency_median_s": -0.07,
+        "latency_p90_s": 0.18,
+        "thresholds_by_fold": [
+          0.65,
+          0.775,
+          0.825,
+          0.85
+        ]
+      },
+      "gradient_boosting": {
+        "n_falls": 30,
+        "detected": 28,
+        "recall": 0.9333333333333333,
+        "false_alarms": 7,
+        "normal_minutes": 4.58,
+        "fa_per_hour": 91.6,
+        "fa_per_hour_ci95": [
+          36.8,
+          188.8
+        ],
+        "adl_seqs_with_alarm": 7,
+        "n_adl": 40,
+        "latency_median_s": -0.1,
+        "latency_p90_s": 0.1,
+        "thresholds_by_fold": [
+          0.8,
+          0.99,
+          0.995
+        ]
+      }
     }
   }
 }

@@ -1,6 +1,6 @@
 # gesture-lab
 
-Reconocimiento de gestos con visión por computadora, de punta a punta: desde la cámara hasta un clasificador entrenado con datos propios.
+Reconocimiento de gestos con visión por computadora, de punta a punta: desde la cámara hasta un pipeline para capturar un dataset propio, entrenar y evaluar un clasificador. Los resultados publicados hoy salen de datos sintéticos y de un dataset público de caídas; el pipeline está listo para reentrenarse con capturas reales.
 
 | Módulo | Qué hace | Estado |
 |---|---|---|

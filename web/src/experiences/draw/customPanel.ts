@@ -209,7 +209,7 @@ export const CUSTOM_CSS = `
 .draw-custom {
   position: absolute;
   z-index: 9;
-  top: calc(max(var(--space-3), env(safe-area-inset-top)) + 56px);
+  top: calc(max(var(--space-3), env(safe-area-inset-top)) + 112px);
   right: var(--space-4);
   bottom: calc(max(var(--space-4), env(safe-area-inset-bottom)) + 52px);
   width: min(340px, calc(100vw - 2 * var(--space-4)));

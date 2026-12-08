@@ -261,6 +261,7 @@ export const CUSTOM_CSS = `
 .dc-foot .btn { flex: 1; justify-content: center; }
 .draw-custom button:focus-visible, .dc-hue:focus-visible, .dc-range:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 .draw-bg { pointer-events: none; }
+.draw-actions.on-light .btn { background: rgba(26, 15, 51, 0.78); color: #f7f1ff; border-color: transparent; }
 /* Deja espacio al pingüino acompañante de la esquina. */
 .draw-actions { right: calc(var(--space-4) + 64px); flex-wrap: wrap; justify-content: flex-end; }
 @media (max-width: 720px) {

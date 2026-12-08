@@ -73,6 +73,7 @@ export class DrawExperience implements Experience {
   private togglePanel!: HoldDetector;
   private undoHold!: HoldDetector;
   private customBtn!: HTMLButtonElement;
+  private actions: HTMLElement | null = null;
   private current: Stroke | null = null;
   private currentSlot = -1;
   private colors: string[] = [];
@@ -148,6 +149,7 @@ export class DrawExperience implements Experience {
     undoBtn.addEventListener('click', () => this.undo());
     this.panelTargets = [{ el: this.customBtn, apply: () => this.setPanel(!this.panel.isOpen) }, { el: undoBtn, apply: () => this.undo() }, ...this.panel.targets];
     const actions = h('div', { class: 'draw-actions' }, this.customBtn, undoBtn, clearBtn, saveBtn);
+    this.actions = actions;
     hud.append(this.palette, actions, this.panel.el);
     this.d.add(() => {
       this.palette.remove();
@@ -278,6 +280,8 @@ export class DrawExperience implements Experience {
     if (p.symmetry) this.symmetry = p.symmetry;
     for (const s of this.swatches) s.el.setAttribute('aria-pressed', String(s.kind === 'color' ? s.value === this.color : s.value === this.width));
     this.panel?.sync(this.settings());
+    // Sobre papel claro los botones fantasma se pierden: se les da fondo oscuro.
+    this.actions?.classList.toggle('on-light', this.background === 'paper');
     if (bgChanged || p.background === undefined) this.paintBg();
     if (bgChanged) this.redrawStrokes();
   }
@@ -476,9 +480,9 @@ export class DrawExperience implements Experience {
     const { width: W, height: H } = this.ctx.stage;
     const brush = s.brush ?? 'line';
     if (isStamp(brush)) {
-      const size = s.width * 1.6 + 10;
+      const size = (s.width * 1.6 + 10) * (brush === 'penguin' ? 1.4 : 1);
       c.shadowColor = color;
-      c.shadowBlur = ink ? 0 : size * 0.5;
+      c.shadowBlur = ink || brush === 'penguin' ? 0 : size * 0.5;
       // Los sellos se pintan normales para que el pingüino conserve sus colores.
       c.globalCompositeOperation = 'source-over';
       for (const [x, y] of stampPositions(p, W, H, size * 1.25)) {

@@ -1113,7 +1113,7 @@
   overflow-y: auto;
   padding: clamp(var(--space-5), 5vw, var(--space-7));
   border-radius: var(--radius-lg);
-  background: #fdf6ef;
+  background: #fcf7ff;
   color: #2a1a2a;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
   opacity: 0;
@@ -1128,7 +1128,7 @@
 }
 .letter-title {
   font-size: var(--text-2xl);
-  color: #8a2c53;
+  color: #5b2fb3;
   margin-bottom: var(--space-4);
 }
 .letter-body {
@@ -1176,7 +1176,7 @@
   background: transparent;
 }
 .letter .btn-primary {
-  background: #c23a6d;
+  background: #6d3bd6;
   color: #fff;
 }
 .float-hearts {

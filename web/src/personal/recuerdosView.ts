@@ -55,6 +55,10 @@ export function recuerdosView(root: HTMLElement, app: App): () => void {
   const body = h('textarea', { id: 'f-body', class: 'textarea', rows: 10 });
   const signature = h('input', { id: 'f-sign', class: 'input', type: 'text', maxlength: 80 });
   const hint = h('input', { id: 'f-hint', class: 'input', type: 'text', maxlength: 140 });
+  const phrasesBox = h('textarea', { id: 'f-phrases', class: 'textarea', rows: 6, placeholder: 'Una frase por línea' });
+  const captionsBox = h('textarea', { id: 'f-captions', class: 'textarea', rows: 6, placeholder: 'Una línea por foto, en orden' });
+  const youtubeBox = h('textarea', { id: 'f-youtube', class: 'textarea', rows: 3, placeholder: 'https://www.youtube.com/watch?v=...' });
+  const lines = (t: string) => t.split('\n').map((x) => x.trim());
   const seqWrap = h('div', { class: 'seq-editor' });
   let seq: GestureLabel[] = [...DEFAULT_SEQUENCE];
   const renderSeq = () => {
@@ -94,6 +98,9 @@ export function recuerdosView(root: HTMLElement, app: App): () => void {
     body.value = cfg.letter.body;
     signature.value = cfg.letter.signature ?? '';
     hint.value = cfg.secretHint ?? '';
+    phrasesBox.value = (cfg.phrases ?? []).join('\n');
+    captionsBox.value = (cfg.captions ?? []).join('\n');
+    youtubeBox.value = (cfg.youtube ?? []).join('\n');
     seq = [...cfg.secretSequence];
     renderSeq();
   };
@@ -113,6 +120,9 @@ export function recuerdosView(root: HTMLElement, app: App): () => void {
       letter: { title: title.value.trim(), body: body.value, signature: signature.value.trim() },
       secretSequence: seq,
       secretHint: hint.value.trim(),
+      phrases: lines(phrasesBox.value).filter(Boolean),
+      captions: lines(captionsBox.value),
+      youtube: lines(youtubeBox.value).filter(Boolean),
     });
 
   const form = h('form', { class: 'mem-form', novalidate: true });
@@ -165,6 +175,14 @@ export function recuerdosView(root: HTMLElement, app: App): () => void {
     h('fieldset', {}, h('legend', {}, 'Ustedes'), field('f-her', 'Su nombre', herName, 'Aparece en el saludo del inicio.'), field('f-from', 'Tu nombre', fromName), field('f-date', 'Fecha en que empezaron', startDate, 'Se usa para el contador de tiempo juntos.')),
     h('fieldset', {}, h('legend', {}, 'La carta'), field('f-title', 'Título', title), field('f-body', 'Texto', body, 'Los saltos de línea se respetan.'), field('f-sign', 'Firma', signature)),
     h('fieldset', {}, h('legend', {}, 'La llave secreta'), h('p', { class: 'muted small' }, 'Secuencia de 2 a 5 gestos que abre la carta.'), seqWrap, field('f-hint', 'Pista (opcional)', hint)),
+    h(
+      'fieldset',
+      {},
+      h('legend', {}, 'Frases y música'),
+      field('f-phrases', 'Frases', phrasesBox, 'Una por línea. Aparecen en el corazón con las manos, la lluvia de frases, el álbum y el mensaje secreto. Si lo dejas vacío se usan frases de ejemplo.'),
+      field('f-captions', 'Pies de foto', captionsBox, 'Una línea por foto, en el mismo orden. Una línea vacía usa la fecha del nombre del archivo.'),
+      field('f-youtube', 'Links de YouTube', youtubeBox, 'Uno por línea (video o lista de reproducción), para la música.'),
+    ),
     h('fieldset', {}, h('legend', {}, 'Fotos'), h('p', { class: 'muted small' }, 'Aparecen en el portal y alrededor del corazón. Se reducen a 1800 px y se quedan en este navegador.'), h('label', { for: 'f-photos', class: 'btn btn-ghost btn-sm', html: `${icon('upload', 16)}<span>Elegir fotos</span>` }), photoInput, thumbs),
     h('div', { class: 'row form-actions' }, h('button', { class: 'btn btn-primary', type: 'submit' }, 'Guardar'), h('label', { for: 'f-import', class: 'btn btn-ghost btn-sm', html: `${icon('upload', 16)}<span>Importar JSON</span>` }), importInput, exportBtn, clearBtn),
   );

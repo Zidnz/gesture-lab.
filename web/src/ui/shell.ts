@@ -8,8 +8,8 @@ import type { HandSource } from '../core/source';
 import { GESTURE_NAMES } from '../core/types';
 import type { Experience } from '../experiences/types';
 import type { PersonalContent } from '../personal/types';
-import { mountCompanion } from './companion';
 import { handCursor, mountHandCursor } from './handCursor';
+import { mountLoveSecret } from './loveSecret';
 import { Disposer, h } from './dom';
 import { gestureBadge } from './gestureBadge';
 import { handIcon, icon, SPECIAL_NAMES, specialIcon } from './icons';
@@ -63,7 +63,8 @@ export function mountExperience(root: HTMLElement, exp: Experience, deps: ShellD
   const status = h('div', { class: 'status-layer' });
   const page = h('div', { class: `exp-page exp-${exp.id}`, 'data-theme': 'gift' }, stage.el, hud, topbar, legend, status);
   root.replaceChildren(page);
-  d.add(mountCompanion(page, deps.engine));
+  // Sorpresa oculta (seña te amo sostenida 1 s); no se anuncia en la interfaz.
+  d.add(mountLoveSecret(deps.engine, deps.personal));
   // Cursor de mano: solo sobre la barra superior, el HUD y los avisos, y solo con la mano apuntando,
   // para no chocar con los gestos de la experiencia (que además puede suspenderlo).
   d.add(mountHandCursor(deps.engine, { scopes: () => [topbar, hud, status], requirePoint: true, pinchClick: false }));

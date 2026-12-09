@@ -1,5 +1,5 @@
 /**
- * Pingüino compañero: pequeño, en la esquina inferior derecha de cada experiencia. Reacciona
+ * Pingüino compañero (ya no se monta en las experiencias; se conserva por sus pruebas). Reacciona
  * a los eventos del motor: saluda al ver una mano, celebra con el corazón de manos y el
  * aplauso, mira hacia donde deslizas y se duerme si no hay mano durante 10 s.
  * No recibe clics (pointer-events: none) para no tapar controles.

@@ -111,6 +111,8 @@ export class RuleClassifier implements Classifier {
     s[IDX.thumbs_up] = fourCurl * thumbExt * thumbUpward;
     s[IDX.fist] = fourCurl * (1 - tucked) * (1 - thumbExt * thumbUpward);
     s[IDX.fist_over_thumb] = fourCurl * tucked;
+    // Seña "te amo": pulgar, índice y meñique extendidos; medio y anular doblados.
+    s[IDX.ily] = eI * cM * cR * eP * thumbOut * (1 - pinchClose);
 
     let best = 0;
     let bestScore = 0;

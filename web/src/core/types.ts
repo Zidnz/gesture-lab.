@@ -6,7 +6,10 @@ export type Handedness = 'Left' | 'Right';
 export const N_LANDMARKS = 21;
 export const VEC_LEN = N_LANDMARKS * 3;
 
-/** Etiquetas definidas en contracts/gestures.json, en el mismo orden. */
+/**
+ * Etiquetas definidas en contracts/gestures.json, en el mismo orden. La última, `ily`
+ * (seña "te amo"), solo existe del lado web por ahora: no está en el contrato.
+ */
 export const GESTURE_LABELS = [
   'none',
   'open_palm',
@@ -17,6 +20,7 @@ export const GESTURE_LABELS = [
   'thumbs_up',
   'palm_thumb_tucked',
   'fist_over_thumb',
+  'ily',
 ] as const;
 export type GestureLabel = (typeof GESTURE_LABELS)[number];
 
@@ -42,6 +46,7 @@ export const GESTURE_NAMES: Record<GestureLabel, string> = {
   thumbs_up: 'Pulgar arriba',
   palm_thumb_tucked: 'Palma, pulgar doblado',
   fist_over_thumb: 'Puño sobre el pulgar',
+  ily: 'Te amo',
 };
 
 /**

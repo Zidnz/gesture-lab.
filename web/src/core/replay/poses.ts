@@ -70,6 +70,8 @@ function build(): Record<GestureLabel, GesturePose> {
     thumbs_up: { pose: { fingers: FIST_FINGERS, spread: [0, 0, 0, 0], thumb: { across: -23, lift: 5, flex: [0, 0] } }, roll: 90, yaw: 25, pitch: 0 },
     palm_thumb_tucked: { pose: { fingers: fingers(EXT, EXT, EXT, EXT), spread: [-5, -1, 4, 9], thumb: thumbTucked }, roll: 0, yaw: 0, pitch: 0 },
     fist_over_thumb: { pose: { fingers: FIST_FINGERS, spread: [0, 0, 0, 0], thumb: thumbTucked }, roll: 0, yaw: 0, pitch: 0 },
+    // Seña "te amo": pulgar, índice y meñique estirados; medio y anular doblados.
+    ily: { pose: { fingers: fingers(EXT, CURL, CURL, EXT), spread: [-8, 0, 0, 14], thumb: OPEN.thumb }, roll: 0, yaw: 0, pitch: 0 },
   };
 }
 

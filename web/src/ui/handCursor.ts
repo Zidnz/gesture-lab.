@@ -1,6 +1,6 @@
 /**
  * Cursor de mano global: la punta del índice (landmark 8, ya espejada como el video) mueve un
- * anillo lila con un pingüino; al quedarse sobre algo clicable se llena el anillo (~900 ms) y se
+ * anillo lila; al quedarse sobre algo clicable se llena el anillo (~900 ms) y se
  * hace click. Pellizco = click inmediato (si la vista lo permite). Suavizado One Euro, zona
  * activa al centro del cuadro, histéresis de objetivo y enfriamiento tras cada click.
  *
@@ -13,7 +13,6 @@ import type { GestureEngine, TrackedHand } from '../core/engine';
 import { OneEuroVec } from '../core/smoothing/oneEuro';
 import { h } from './dom';
 import { DwellTracker, mapZone } from './dwell';
-import { penguin } from './penguin';
 
 export const HAND_TARGETS = 'a[href], button:not([disabled]), [role="button"], [data-hand-target], summary, label[for]';
 const MARGIN = 18;
@@ -42,7 +41,7 @@ export interface HandCursorOptions {
 }
 
 export function mountHandCursor(engine: GestureEngine, opts: HandCursorOptions = {}): () => void {
-  const el = h('div', { class: 'hand-cursor', 'aria-hidden': 'true' }, h('span', { class: 'hand-cursor-ring' }), h('span', { class: 'hand-cursor-pg', html: penguin({ size: 26, variant: 'plain', bow: true }) }));
+  const el = h('div', { class: 'hand-cursor', 'aria-hidden': 'true' }, h('span', { class: 'hand-cursor-ring' }));
   document.body.append(el);
   const filter = new OneEuroVec(2, { minCutoff: 1.1, beta: 6, dCutoff: 1 });
   const dwell = new DwellTracker<Element>();
